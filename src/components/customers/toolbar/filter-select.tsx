@@ -9,17 +9,25 @@ import type { SelectOption } from "./options";
 
 type Props<T extends string> = {
   label: string;
-  defaultValue: NoInfer<T>;
+  value: NoInfer<T>;
+  onChange: (value: T) => void;
   options: readonly SelectOption<T>[];
 };
 
 export default function FilterSelect<T extends string>({
   label,
-  defaultValue,
+  value,
+  onChange,
   options,
 }: Props<T>) {
   return (
-    <Select defaultValue={defaultValue}>
+    <Select
+      value={value}
+      onValueChange={(raw) => {
+        const option = options.find((item) => item.value === raw);
+        if (option) onChange(option.value);
+      }}
+    >
       <SelectTrigger
         aria-label={label}
         className="min-h-10 w-full min-w-0 border-border bg-card! rounded-sm lg:min-h-9 [&_span>svg]:hidden"
@@ -28,7 +36,9 @@ export default function FilterSelect<T extends string>({
           <span className="hidden text-muted-foreground @min-[42rem]/toolbar:inline">
             {label}:
           </span>
-          <SelectValue />
+          <SelectValue>
+            {options.find((item) => item.value === value)?.label}
+          </SelectValue>
         </div>
       </SelectTrigger>
       <SelectContent

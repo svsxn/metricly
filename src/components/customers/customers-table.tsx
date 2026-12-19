@@ -31,13 +31,17 @@ const planStyles: Record<Customer["plan"], string> = {
   Basic: "bg-muted/65 text-muted-foreground",
 };
 
-const statusStyles: Record<Customer["status"], string> = {
+type DisplayStatus = Customer["status"] | "At risk";
+
+const statusStyles: Record<DisplayStatus, string> = {
+  "At risk": "bg-orange-500/20 text-orange-800 dark:text-orange-300",
   Active: "bg-emerald-500/20 text-emerald-900 dark:text-emerald-300",
   Trial: "bg-amber-500/20 text-amber-900 dark:text-amber-300",
   Canceled: "bg-red-500/20 text-red-800 dark:text-red-300",
 };
 
 const statusText = {
+  "At risk": "text-orange-700 dark:text-orange-400",
   Active: "text-emerald-700 dark:text-emerald-400",
   Trial: "text-amber-700 dark:text-amber-400",
   Canceled: "text-red-700 dark:text-red-400",
@@ -49,7 +53,12 @@ const avatarColors = {
   Basic: "bg-muted text-muted-foreground",
 };
 
-function Identity({ name, email, plan, status }: Customer) {
+function Identity({
+  name,
+  email,
+  plan,
+  status,
+}: Pick<Customer, "name" | "email" | "plan"> & { status: DisplayStatus }) {
   return (
     <div className="flex items-center gap-2.5">
       <span
@@ -101,13 +110,13 @@ function Usage({ value }: { value: number }) {
 function Details({ customer }: { customer: Customer }) {
   return (
     <div className="rounded-md border bg-background/50 px-3 py-3 text-[13px] whitespace-normal">
-      <p className="wrap-anywhere font-medium">
-        {customer.name}
-        {isAtRisk(customer) && (
-          <span className="ml-2 text-xs text-amber-500">At risk</span>
-        )}
-      </p>
+      <p className="wrap-anywhere font-medium">{customer.name}</p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
+      {isAtRisk(customer) && (
+        <p className="mt-2 text-xs text-orange-700 dark:text-orange-300">
+          Active subscription · No activity for at least 14 days
+        </p>
+      )}
       <dl className="mt-3 grid grid-cols-2 gap-3 @min-[25rem]/customers:grid-cols-3 @min-[42rem]/customers:grid-cols-5">
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Joined</dt>
@@ -185,22 +194,16 @@ export default function CustomersTable({ customers, variant }: Props) {
         </TableHeader>
         <TableBody>
           {customers.map((customer) => {
-            const {
-              id,
-              plan,
-              status,
-              mrr,
-              joined,
-              usage,
-              lastActiveMinutesAgo,
-            } = customer;
+            const { id, plan, mrr, joined, usage, lastActiveMinutesAgo } =
+              customer;
+            const status = isAtRisk(customer) ? "At risk" : customer.status;
             const open = expanded === id;
             const detailsId = `${tableId}-${id}`;
             return (
               <Fragment key={id}>
                 <TableRow className={cn(styles.row, open && "border-b-0")}>
                   <TableCell>
-                    <Identity {...customer} />
+                    <Identity {...customer} status={status} />
                   </TableCell>
                   <TableCell className={styles.plan}>
                     <Badge className={cn(badgeClass, planStyles[plan])}>

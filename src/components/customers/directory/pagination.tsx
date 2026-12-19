@@ -1,0 +1,93 @@
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+type Props = { page: number; count: number; onChange: (page: number) => void };
+
+const arrow = "size-9 shrink-0 rounded-sm @min-[32rem]/directory:size-8";
+const compact = "@min-[32rem]/directory:hidden";
+
+export default function Pagination({ page, count, onChange }: Props) {
+  // Keep the first, last and nearby pages available without rendering hundreds of buttons.
+  const center = Math.max(2, Math.min(count - 1, page));
+  const numbers = [
+    ...new Set([1, center - 1, center, center + 1, count]),
+  ].filter((n) => n <= count);
+  return (
+    <nav aria-label="Customer pages" className="flex items-center gap-1">
+      <Button
+        variant="outline"
+        size="icon"
+        className={`${arrow} ${compact}`}
+        aria-label="First page"
+        onClick={() => onChange(1)}
+        disabled={page === 1}
+      >
+        <ChevronsLeftIcon />
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className={arrow}
+        aria-label="Previous page"
+        onClick={() => onChange(page - 1)}
+        disabled={page === 1}
+      >
+        <ChevronLeftIcon />
+      </Button>
+      <span
+        className={`w-[4.75rem] text-center text-xs tabular-nums ${compact}`}
+      >
+        {page} / {count}
+      </span>
+      <div className="hidden items-center gap-1 @min-[32rem]/directory:flex">
+        {numbers.map((n, i) => (
+          <div className="flex items-center gap-1" key={n}>
+            {i > 0 && n - numbers[i - 1] > 1 && (
+              <span
+                aria-hidden="true"
+                className="w-6 text-center text-muted-foreground"
+              >
+                …
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-8 rounded-sm text-[13px] aria-[current=page]:border-primary/60! aria-[current=page]:bg-primary/25!"
+              aria-label={`Page ${n}`}
+              aria-current={page === n ? "page" : undefined}
+              onClick={() => onChange(n)}
+            >
+              {n}
+            </Button>
+          </div>
+        ))}
+      </div>
+      <Button
+        variant="outline"
+        size="icon"
+        className={arrow}
+        aria-label="Next page"
+        onClick={() => onChange(page + 1)}
+        disabled={page === count}
+      >
+        <ChevronRightIcon />
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className={`${arrow} ${compact}`}
+        aria-label="Last page"
+        onClick={() => onChange(count)}
+        disabled={page === count}
+      >
+        <ChevronsRightIcon />
+      </Button>
+    </nav>
+  );
+}

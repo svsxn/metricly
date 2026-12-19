@@ -53,7 +53,10 @@ export function formatTimeAgo(minutes: number) {
   if (minutes < 1) return "Just now";
   if (minutes < 60) return `${Math.floor(minutes)}m ago`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
-  return `${Math.floor(minutes / 1440)}d ago`;
+  const days = Math.floor(minutes / 1440);
+  if (days < 30) return `${days}d ago`;
+  if (days < 365) return `${Math.min(11, Math.floor(days / 30))}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
 }
 
 export function getInitials(name: string) {

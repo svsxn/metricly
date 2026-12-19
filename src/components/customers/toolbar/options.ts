@@ -1,4 +1,4 @@
-import type { Customer } from "@/types/customers";
+import type { Filters } from "@/lib/directory";
 import {
   BriefcaseIcon,
   CheckCircle2Icon,
@@ -9,6 +9,7 @@ import {
   TrendingUpIcon,
   UserIcon,
   XCircleIcon,
+  TriangleAlertIcon,
 } from "lucide-react";
 
 export type SelectOption<T extends string> = {
@@ -28,6 +29,7 @@ export const SELECT_OPTIONS = {
     { label: "All statuses", value: "all", icon: BriefcaseIcon },
     { label: "Active", value: "Active", icon: CheckCircle2Icon },
     { label: "Trial", value: "Trial", icon: Clock3Icon },
+    { label: "At risk", value: "risk", icon: TriangleAlertIcon },
     { label: "Canceled", value: "Canceled", icon: XCircleIcon },
   ],
   sort: [
@@ -35,7 +37,7 @@ export const SELECT_OPTIONS = {
     { label: "Oldest", value: "oldest", icon: TrendingDownIcon },
   ],
 } satisfies {
-  plan: SelectOption<Customer["plan"] | "all">[];
-  status: SelectOption<Customer["status"] | "all">[];
-  sort: SelectOption<"newest" | "oldest">[];
+  plan: SelectOption<Filters["plan"]>[];
+  status: SelectOption<Filters["status"]>[];
+  sort: SelectOption<Filters["sort"]>[];
 };

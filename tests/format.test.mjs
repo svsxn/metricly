@@ -39,6 +39,8 @@ test("calendar dates and time labels stay stable at unit boundaries", () => {
   assert.equal(formatTimeAgo(59), "59m ago");
   assert.equal(formatTimeAgo(60), "1h ago");
   assert.equal(formatTimeAgo(1440), "1d ago");
+  assert.equal(formatTimeAgo(1440 * 30), "1mo ago");
+  assert.equal(formatTimeAgo(1440 * 365), "1y ago");
 });
 
 test("avatars use the first two words and ignore extra whitespace", () => {

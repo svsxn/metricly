@@ -1,90 +1,66 @@
-import { ChevronLeftIcon, ChevronRightIcon, ColumnsIcon } from "lucide-react";
+"use client";
+
+import { useState } from "react";
 import {
   Card,
-  CardAction,
-  CardActionLabel,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/card";
-import { Button } from "@/components/ui/button";
+import { CUSTOMERS } from "@/data/customers";
+import { directoryPage, defaultFilters } from "@/lib/directory";
 import { formatNumber } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import type { Customer } from "@/types/customers";
 import CustomersTable from "../customers-table";
+import Toolbar from "../toolbar";
+import Pagination from "./pagination";
 
-type Props = {
-  customers: readonly Customer[];
-  total: number;
-  pageSize: number;
-};
-
-const pageClass =
-  "flex h-8 w-7 items-center justify-center rounded-sm border text-sm min-[360px]:w-8";
-
-export default function Directory({ customers, total, pageSize }: Props) {
-  const pageCount = Math.ceil(total / pageSize);
-  const firstPages = Array.from(
-    { length: Math.min(pageCount, 3) },
-    (_, i) => i + 1,
+export default function Directory() {
+  const [filters, setFilters] = useState(defaultFilters);
+  const [requestedPage, setPage] = useState(1);
+  const { rows, page, pageCount, start, end, total } = directoryPage(
+    CUSTOMERS,
+    filters,
+    requestedPage,
   );
 
   return (
-    <Card className="col-span-full @container/directory">
-      <CardHeader>
-        <CardTitle>Customer Directory</CardTitle>
-        <CardAction className="hidden items-center gap-4 @min-[26rem]/directory:flex">
-          <Button
-            disabled
-            variant="outline"
-            size="sm"
-            className="min-h-9 rounded-sm lg:min-h-8"
+    <>
+      <Toolbar
+        filters={filters}
+        onChange={(next) => {
+          setFilters(next);
+          setPage(1);
+        }}
+      />
+      <Card className="col-span-full @container/directory">
+        <CardHeader>
+          <CardTitle>Customer Directory</CardTitle>
+          <span
+            className="text-xs tabular-nums text-muted-foreground"
+            role="status"
           >
-            <ColumnsIcon />
-            Columns
-          </Button>
-          <button type="button" disabled>
-            <CardActionLabel revealArrow>View archived</CardActionLabel>
-          </button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <CustomersTable variant="directory" customers={customers} />
-      </CardContent>
-      <CardFooter className="flex-wrap justify-between gap-3">
-        <p className="text-muted-foreground text-[13px]">
-          Showing {customers.length ? 1 : 0} to {customers.length} of{" "}
-          {formatNumber(total)} customers
-        </p>
+            {total
+              ? `${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(total)}`
+              : "0 results"}
+          </span>
+        </CardHeader>
+        <CardContent>
+          <CustomersTable
+            key={JSON.stringify([filters, page])}
+            variant="directory"
+            customers={rows}
+          />
+        </CardContent>
         {pageCount > 1 && (
-          <div aria-hidden="true" className="flex gap-1 sm:gap-2">
-            <div className={pageClass}>
-              <ChevronLeftIcon className="size-4 text-muted-foreground/60" />
-            </div>
-            {firstPages.map((page) => (
-              <div
-                key={page}
-                className={cn(
-                  pageClass,
-                  page === 1 && "border-primary/60 bg-primary/30",
-                )}
-              >
-                {page}
-              </div>
-            ))}
-            {pageCount > 4 && (
-              <div className={cn(pageClass, "text-muted-foreground/60")}>
-                ...
-              </div>
-            )}
-            {pageCount > 3 && <div className={pageClass}>{pageCount}</div>}
-            <div className={pageClass}>
-              <ChevronRightIcon className="size-4" />
-            </div>
-          </div>
+          <CardFooter className="justify-center @min-[32rem]/directory:justify-between">
+            <p className="hidden text-[13px] text-muted-foreground @min-[32rem]/directory:block">
+              Page {page} of {formatNumber(pageCount)}
+            </p>
+            <Pagination page={page} count={pageCount} onChange={setPage} />
+          </CardFooter>
         )}
-      </CardFooter>
-    </Card>
+      </Card>
+    </>
   );
 }

@@ -19,6 +19,8 @@ Both pages use local fixtures. They run without a Supabase account or environmen
 
 Overview and Customers use a fixed demo snapshot at the close of November 30, 2026. Narrow displays keep the customer name, plan, status and monthly recurring revenue visible. Select a row or press Enter on its details button for the full record.
 
+The directory supports search by name or email, combined plan and status filters, oldest or newest ordering, and pagination. Reset returns to the first unfiltered page. These controls affect the directory only.
+
 The dashboard shows the latest reporting month and a trailing year of trends. The date picker and chart period menus currently change their own selection only. Exports, editing and the remaining sidebar destinations are unfinished.
 
 ## How the sample data works
@@ -34,7 +36,7 @@ The dashboard shows the latest reporting month and a trailing year of trends. Th
 - `src/app/dashboard` owns the dashboard layout and passes data to each page's components.
 - `src/data` holds sample records and totals. Amounts are in US dollars, ratios are fractions, calendar dates use YYYY-MM-DD, and elapsed times are in minutes.
 - `src/types` describes customers and analytics. Icon and color mappings live with their components.
-- `src/components/customers/customers-table.tsx` defines both the recent and directory table columns.
+- `src/components/customers/customers-table.tsx` renders both tables. `src/lib/directory.ts` filters and paginates the account list.
 - `src/lib/format.ts` formats values for cards, tables and charts.
 
 ## Checks
