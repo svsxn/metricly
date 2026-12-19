@@ -21,7 +21,17 @@ export default function ReportDialog({
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/65" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-card shadow-2xl">
+        <Dialog.Content
+          onOpenAutoFocus={(event) => {
+            if (!(event.target instanceof HTMLElement)) return;
+            const input = event.target.querySelector("input");
+            if (input && window.matchMedia("(pointer: fine)").matches) {
+              event.preventDefault();
+              input.focus();
+            }
+          }}
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-card shadow-2xl"
+        >
           <div className="flex items-start justify-between gap-2 border-b px-4 py-4 sm:px-6">
             <div>
               <Dialog.Title className="text-lg font-semibold">

@@ -38,7 +38,7 @@ function Refresh() {
         <span className="hidden sm:inline">Refresh</span>
       </Button>
       <span
-        role="status"
+        aria-live="polite"
         className={
           notice
             ? "fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-4 py-2 text-sm shadow-lg"

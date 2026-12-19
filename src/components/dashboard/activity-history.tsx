@@ -29,7 +29,7 @@ function History() {
       />
       <p role="status" className="text-xs text-muted-foreground">
         {matches.length
-          ? `${formatNumber(matches.length)} matching events`
+          ? `${formatNumber(matches.length)} matching ${matches.length === 1 ? "event" : "events"}`
           : "No matching events"}
       </p>
       <div className="space-y-2">

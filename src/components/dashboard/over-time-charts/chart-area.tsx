@@ -16,6 +16,7 @@ import {
 } from "@/lib/format";
 
 import type { Interval } from "@/data/periods";
+import { useReport } from "../report-provider";
 
 type Props = {
   interval: Interval;
@@ -30,8 +31,50 @@ const chartConfig = {
 
 export default function ChartArea({ data, series, interval }: Props) {
   const gradientId = useId();
+  const {
+    report: { metrics },
+  } = useReport();
   const { color, label } = chartConfig[series];
   const format = series === "revenue" ? formatDollars : formatNumber;
+
+  // A single closing balance has no line to plot. Compare both period ends
+  // on the same zero-based scale instead.
+  if (data.length === 1) {
+    const value = data[0][series];
+    const previous = metrics.baseline[series];
+    const max = Math.max(value, previous, 1);
+    return (
+      <div className="flex h-48 flex-col justify-evenly sm:h-52">
+        <p className="text-[13px] text-muted-foreground">{label} at close</p>
+        <dl className="space-y-5">
+          {[
+            { date: data[0].date, amount: value },
+            { date: metrics.previous.to, amount: previous },
+          ].map(({ date, amount }, index) => (
+            <div key={date}>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <dt className="text-muted-foreground">{formatDate(date)}</dt>
+                <dd className="font-medium tabular-nums">{format(amount)}</dd>
+              </div>
+              <div
+                aria-hidden="true"
+                className="mt-2 h-2.5 overflow-hidden rounded-sm bg-muted"
+              >
+                <div
+                  className="h-full rounded-sm"
+                  style={{
+                    width: `${(amount / max) * 100}%`,
+                    backgroundColor: color,
+                    opacity: index === 0 ? 1 : 0.45,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -42,9 +85,7 @@ export default function ChartArea({ data, series, interval }: Props) {
         />
         {label}{" "}
         <span className="ml-auto text-xs">
-          {data.length === 1
-            ? formatDate(data[0].date)
-            : `As of ${formatDate(data[data.length - 1].date)}`}
+          As of {formatDate(data[data.length - 1].date)}
         </span>
       </div>
       <ChartContainer
@@ -109,7 +150,7 @@ export default function ChartArea({ data, series, interval }: Props) {
             <stop offset="95%" stopColor={color} stopOpacity={0.1} />
           </linearGradient>
           <Area
-            dot={data.length === 1 ? { r: 4 } : false}
+            dot={false}
             dataKey={series}
             isAnimationActive={false}
             type="linear"

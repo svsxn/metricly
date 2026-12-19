@@ -21,7 +21,7 @@ Overview and Customers open on November 2026. Choose any inclusive range from De
 
 The directory supports search by name or email, combined plan and status filters, oldest or newest ordering, and pagination. Reset returns to the first unfiltered page. These controls affect the directory only.
 
-Each chart has its own daily, weekly, monthly or yearly interval. Weekly groups start at the beginning of the selection. Calendar groups include partial months and years. Each point is the closing balance for its group.
+Each chart has its own daily, weekly, monthly or yearly interval. Weekly groups start at the beginning of the selection. Calendar groups include partial months and years. Each point is the closing balance for its group. When there is only one point, the chart compares the selected and previous closing balances.
 
 Use the search icon to look up an account, the bell to search report activity, or the profile menu to change appearance. The channel report includes user, account, subscription and revenue totals.
 
