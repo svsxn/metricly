@@ -22,7 +22,7 @@ export default function OverviewPage() {
         title={metadata.title}
         description="Welcome back, Sebastian. Here's what's happening with your business."
       />
-      <div className="grid grid-cols-4 gap-4 mt-6">
+      <div className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 @min-[46rem]/dashboard:grid-cols-2">
         <Stats data={OVERVIEW_METRICS} />
         <OverTime series="revenue" data={MONTHLY_METRICS} />
         <OverTime series="users" data={MONTHLY_METRICS} />

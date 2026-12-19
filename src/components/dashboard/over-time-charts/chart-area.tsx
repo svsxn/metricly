@@ -34,9 +34,13 @@ export default function ChartArea({ data, series }: Props) {
         />
         {label}
       </div>
-      <ChartContainer config={chartConfig} className="max-h-48 w-full">
+      <ChartContainer
+        config={chartConfig}
+        className="aspect-auto h-44 w-full min-w-0 sm:h-48"
+      >
         <AreaChart
           accessibilityLayer
+          aria-label={`${label} by month`}
           data={data}
           margin={{
             left: 2,
@@ -47,6 +51,8 @@ export default function ChartArea({ data, series }: Props) {
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="month"
+            interval="preserveStartEnd"
+            minTickGap={10}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -80,6 +86,7 @@ export default function ChartArea({ data, series }: Props) {
           </linearGradient>
           <Area
             dataKey={series}
+            isAnimationActive={false}
             type="linear"
             fill={`url(#${gradientId})`}
             fillOpacity={0.4}

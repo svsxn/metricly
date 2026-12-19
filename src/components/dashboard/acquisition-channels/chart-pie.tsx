@@ -18,15 +18,16 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
   return (
     <ChartContainer
       config={{}}
-      className="relative aspect-square w-full max-w-56 min-w-0"
+      className="relative aspect-square w-full max-w-48 min-w-0 @min-[26rem]/channels:w-2/5 @min-[30rem]/channels:max-w-56"
     >
-      <PieChart>
+      <PieChart aria-label="Users by acquisition channel">
         <ChartTooltip
           cursor={false}
           wrapperStyle={{ zIndex: 50 }}
           content={<ChartTooltipContent hideLabel />}
         />
         <Pie
+          isAnimationActive={false}
           data={channels}
           dataKey="amount"
           nameKey="name"

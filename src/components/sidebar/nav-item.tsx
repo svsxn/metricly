@@ -9,9 +9,10 @@ type Props = {
   name: string;
   href: string;
   children: ReactNode;
+  onNavigate?: () => void;
 };
 
-export default function NavLink({ name, href, children }: Props) {
+export default function NavLink({ name, href, children, onNavigate }: Props) {
   const pathname = usePathname();
 
   const isActive =
@@ -22,9 +23,10 @@ export default function NavLink({ name, href, children }: Props) {
   return (
     <Link
       href={href}
+      onNavigate={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "relative flex items-center gap-3 rounded-sm px-4 py-2.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground",
+        "relative flex min-h-11 items-center gap-3 rounded-sm px-4 py-2.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground",
         isActive &&
           "border border-primary/20 bg-primary/15 font-semibold text-foreground",
       )}

@@ -30,9 +30,9 @@ export default function AcquisitionChannels({
   }));
 
   return (
-    <Card className="col-span-4 sm:col-span-2">
+    <Card className="@container/channels @max-[56rem]/dashboard:col-span-full">
       <CardTitle>Top Acquisition Channels</CardTitle>
-      <CardContent className="flex flex-col gap-5 xl:flex-row xl:items-center">
+      <CardContent className="flex flex-1 flex-col gap-5 items-center @min-[26rem]/channels:flex-row">
         <ChartPie channels={data} total={total} />
         <Legend channels={data} total={total} />
       </CardContent>

@@ -16,12 +16,19 @@ export default function RecentCustomers({
   customers: readonly Customer[];
 }) {
   return (
-    <Card className="col-span-4">
+    <Card className="col-span-full">
       <CardHeader>
         <CardTitle>Recent Customers</CardTitle>
         <CardAction>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/customers">View all customers</Link>
+          <Button
+            className="min-h-10 lg:min-h-8"
+            variant="outline"
+            size="sm"
+            asChild
+          >
+            <Link href="/dashboard/customers">
+              View all<span className="sr-only sm:not-sr-only"> customers</span>
+            </Link>
           </Button>
         </CardAction>
       </CardHeader>

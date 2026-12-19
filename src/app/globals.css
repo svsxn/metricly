@@ -148,3 +148,17 @@
         cursor: pointer;
     }
 }
+
+/* Keep keyboard focus visible even on controls with a custom outline reset. */
+:where(a, button, [role="combobox"], .recharts-surface):focus-visible {
+    outline: 2px solid var(--accent-violet);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0s !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

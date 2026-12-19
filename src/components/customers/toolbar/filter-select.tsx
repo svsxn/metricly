@@ -5,39 +5,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 import type { SelectOption } from "./options";
 
 type Props<T extends string> = {
   label: string;
   defaultValue: NoInfer<T>;
   options: readonly SelectOption<T>[];
-  className?: string;
 };
 
 export default function FilterSelect<T extends string>({
   label,
   defaultValue,
   options,
-  className,
 }: Props<T>) {
   return (
     <Select defaultValue={defaultValue}>
       <SelectTrigger
         aria-label={label}
-        className={cn(
-          "w-45 shrink-0 border-border bg-card! rounded-sm [&_span>svg]:hidden",
-          className,
-        )}
+        className="min-h-10 w-full min-w-0 border-border bg-card! rounded-sm lg:min-h-9 [&_span>svg]:hidden"
       >
-        <div className="flex gap-2">
-          <span className="text-muted-foreground">{label}:</span>
+        <div className="flex min-w-0 gap-2 text-[13px] @min-[40rem]/toolbar:text-sm">
+          <span className="hidden text-muted-foreground @min-[42rem]/toolbar:inline">
+            {label}:
+          </span>
           <SelectValue />
         </div>
       </SelectTrigger>
       <SelectContent
         position="popper"
-        className="w-(--radix-select-trigger-width) rounded-sm shadow-xl"
+        className="min-w-40 w-(--radix-select-trigger-width) rounded-sm shadow-xl"
       >
         <div className="p-1.5">
           {options.map((option) => {

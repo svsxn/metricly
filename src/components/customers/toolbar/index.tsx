@@ -11,16 +11,16 @@ import { Button } from "@/components/ui/button";
 
 export default function Toolbar() {
   return (
-    <Card className="flex-row justify-between col-span-12">
-      <div className="flex gap-3">
-        <InputGroup className="w-68 rounded-sm border-border bg-card!">
+    <Card className="col-span-full @container/toolbar">
+      <div className="grid grid-cols-2 gap-2 @min-[34rem]/toolbar:grid-cols-[1fr_1.2fr_1fr_auto] @min-[34rem]/toolbar:gap-3 @min-[54rem]/toolbar:grid-cols-[minmax(12rem,1fr)_11rem_13rem_10rem_auto]">
+        <InputGroup className="col-span-full min-h-10 rounded-sm lg:min-h-9 @min-[54rem]/toolbar:col-span-1 2xl:max-w-72 border-border bg-card!">
           <InputGroupInput
             aria-label="Search customers"
             placeholder="Search customers..."
-            className="placeholder:text-muted-foreground/50"
+            className="placeholder:text-muted-foreground"
           />
           <InputGroupAddon>
-            <SearchIcon className="text-muted-foreground/50" />
+            <SearchIcon className="text-muted-foreground" />
           </InputGroupAddon>
         </InputGroup>
         <FilterSelect
@@ -32,19 +32,21 @@ export default function Toolbar() {
           label="Status"
           defaultValue="all"
           options={SELECT_OPTIONS.status}
-          className="w-54"
         />
         <FilterSelect
           label="Sort"
           defaultValue="newest"
           options={SELECT_OPTIONS.sort}
-          className="w-43"
         />
+        <Button
+          disabled
+          variant="outline"
+          className="min-h-10 rounded-sm bg-card! gap-2 px-3 lg:min-h-9"
+        >
+          <DownloadIcon />
+          Export
+        </Button>
       </div>
-      <Button variant="outline" className="rounded-sm bg-card! gap-3 px-3">
-        <DownloadIcon />
-        Export
-      </Button>
     </Card>
   );
 }

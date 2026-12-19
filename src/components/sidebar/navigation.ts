@@ -12,7 +12,7 @@ import {
 export type NavItem = {
   Icon: LucideIcon;
   name: string;
-  href: string;
+  href?: string;
 };
 
 export const primaryLinks: NavItem[] = [
@@ -24,7 +24,6 @@ export const primaryLinks: NavItem[] = [
   {
     Icon: ChartNoAxesColumnIcon,
     name: "Analytics",
-    href: "/dashboard/analytics",
   },
   {
     Icon: Users2Icon,
@@ -34,7 +33,6 @@ export const primaryLinks: NavItem[] = [
   {
     Icon: CreditCardIcon,
     name: "Subscriptions",
-    href: "/dashboard/subscriptions",
   },
 ];
 
@@ -42,16 +40,13 @@ export const accountLinks: NavItem[] = [
   {
     Icon: SettingsIcon,
     name: "Settings",
-    href: "/dashboard/settings",
   },
   {
     Icon: PlugIcon,
     name: "Integrations",
-    href: "/dashboard/integrations",
   },
   {
     Icon: FileTextIcon,
     name: "Billing",
-    href: "/dashboard/billing",
   },
 ];

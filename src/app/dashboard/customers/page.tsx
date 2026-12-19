@@ -22,11 +22,8 @@ export default function CustomersPage() {
         title={metadata.title}
         description="Manage customer accounts, subscriptions, and lifecycle status."
       />
-      <div className="grid grid-cols-12 gap-4 mt-6">
-        <Stats
-          data={CUSTOMER_METRICS}
-          itemClassName="col-span-6 xl:col-span-3"
-        />
+      <div className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 @min-[34rem]/dashboard:grid-cols-2 @min-[66rem]/dashboard:grid-cols-3">
+        <Stats data={CUSTOMER_METRICS} />
         <Toolbar />
         <Directory
           customers={CUSTOMERS.slice(0, PAGE_SIZE)}

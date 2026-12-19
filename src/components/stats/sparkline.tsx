@@ -21,8 +21,13 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
   const gradientId = useId();
 
   return (
-    <ChartContainer config={chartConfig} className="h-10 w-32">
+    <ChartContainer
+      config={chartConfig}
+      aria-hidden="true"
+      className="col-start-2 row-start-1 h-6 w-full min-w-0 max-w-32 justify-self-end aspect-auto @min-[12rem]/metric:row-end-3 @min-[12rem]/metric:h-9 @min-[19rem]/metric:col-start-3 @min-[19rem]/metric:row-end-2"
+    >
       <AreaChart
+        accessibilityLayer={false}
         data={data}
         margin={{
           top: 0,
@@ -44,8 +49,7 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
           fill={`url(#${gradientId})`}
           dot={false}
           activeDot={false}
-          isAnimationActive
-          animationDuration={700}
+          isAnimationActive={false}
         />
       </AreaChart>
     </ChartContainer>

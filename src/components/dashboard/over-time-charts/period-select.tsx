@@ -12,7 +12,7 @@ export default function PeriodSelect({ label }: { label: string }) {
     <Select defaultValue="monthly">
       <SelectTrigger
         aria-label={`${label} period`}
-        className="w-24 rounded-sm border-border bg-card! text-xs"
+        className="w-24 min-h-10 rounded-sm lg:min-h-8 border-border bg-card! text-xs"
       >
         <SelectValue />
       </SelectTrigger>

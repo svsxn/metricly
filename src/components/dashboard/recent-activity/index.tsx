@@ -14,9 +14,9 @@ export default function RecentActivity({
   activities: readonly Activity[];
 }) {
   return (
-    <Card className="col-span-4 sm:col-span-2">
+    <Card className="@max-[56rem]/dashboard:col-span-full">
       <CardTitle>Recent Activity</CardTitle>
-      <CardContent className="flex flex-col">
+      <CardContent className="flex flex-1 flex-col justify-between gap-1">
         {activities.map((activity) => (
           <ActivityRow key={activity.id} {...activity} />
         ))}

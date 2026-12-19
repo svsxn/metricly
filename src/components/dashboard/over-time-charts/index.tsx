@@ -19,9 +19,9 @@ export default function OverTime({ series, data }: Props) {
     series === "revenue" ? "Revenue Over Time" : "Active Users Over Time";
 
   return (
-    <Card className="col-span-4 lg:col-span-2">
+    <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="text-sm min-[400px]:text-base">{title}</CardTitle>
         <CardAction>
           <PeriodSelect label={title} />
         </CardAction>

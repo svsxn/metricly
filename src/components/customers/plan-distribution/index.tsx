@@ -2,7 +2,7 @@ import { Card, CardTitle } from "@/components/card";
 
 export default function PlanDistribution() {
   return (
-    <Card className="col-span-4">
+    <Card>
       <CardTitle>Plan Distribution</CardTitle>
     </Card>
   );

@@ -21,7 +21,7 @@ type Props = {
 };
 
 const pageClass =
-  "flex items-center justify-center h-7 w-9 border rounded-sm text-sm";
+  "flex h-8 w-7 items-center justify-center rounded-sm border text-sm min-[360px]:w-8";
 
 export default function Directory({ customers, total, pageSize }: Props) {
   const pageCount = Math.ceil(total / pageSize);
@@ -31,15 +31,20 @@ export default function Directory({ customers, total, pageSize }: Props) {
   );
 
   return (
-    <Card className="col-span-12">
+    <Card className="col-span-full">
       <CardHeader>
         <CardTitle>Customer Directory</CardTitle>
-        <CardAction className="flex items-center gap-6">
-          <Button variant="outline" size="sm" className="rounded-sm">
+        <CardAction className="flex items-center gap-4">
+          <Button
+            disabled
+            variant="outline"
+            size="sm"
+            className="min-h-9 rounded-sm lg:min-h-8"
+          >
             <ColumnsIcon />
             Columns
           </Button>
-          <button type="button">
+          <button type="button" disabled>
             <CardActionLabel revealArrow>View archived</CardActionLabel>
           </button>
         </CardAction>
@@ -47,13 +52,13 @@ export default function Directory({ customers, total, pageSize }: Props) {
       <CardContent>
         <CustomersTable variant="directory" customers={customers} />
       </CardContent>
-      <CardFooter className="justify-between">
+      <CardFooter className="flex-wrap justify-between gap-3">
         <p className="text-muted-foreground text-[13px]">
           Showing {customers.length ? 1 : 0} to {customers.length} of{" "}
           {formatNumber(total)} customers
         </p>
         {pageCount > 1 && (
-          <div className="flex gap-2">
+          <div aria-hidden="true" className="flex gap-1 sm:gap-2">
             <div className={pageClass}>
               <ChevronLeftIcon className="size-4 text-muted-foreground/60" />
             </div>

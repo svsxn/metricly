@@ -11,7 +11,7 @@ export function Card({ children, className }: CardProps) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 bg-card border rounded-sm p-4 sm:px-6 sm:py-5",
+        "flex min-w-0 flex-col gap-3 bg-card border rounded-sm p-4 sm:p-5 2xl:px-6",
         className,
       )}
     >
@@ -22,7 +22,14 @@ export function Card({ children, className }: CardProps) {
 
 export function CardHeader({ children, className }: CardProps) {
   return (
-    <div className={cn("flex justify-between", className)}>{children}</div>
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-2",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -31,11 +38,11 @@ export function CardTitle({ children, className }: CardProps) {
 }
 
 export function CardAction({ children, className }: CardProps) {
-  return <div className={cn("shrink-0", className)}>{children}</div>;
+  return <div className={cn("max-w-full", className)}>{children}</div>;
 }
 
 export function CardContent({ children, className }: CardProps) {
-  return <div className={className}>{children}</div>;
+  return <div className={cn("min-w-0", className)}>{children}</div>;
 }
 
 export function CardFooter({ children, className }: CardProps) {
@@ -50,7 +57,7 @@ export function CardActionLabel({
   revealArrow?: boolean;
 }) {
   return (
-    <span className="group flex w-fit items-center gap-2 text-xs text-primary">
+    <span className="group flex w-fit items-center gap-2 text-xs text-primary dark:text-accent-violet">
       {children}
       <ArrowRightIcon
         size={16}
