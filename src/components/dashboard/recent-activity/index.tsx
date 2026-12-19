@@ -1,3 +1,4 @@
+import ActivityHistory from "../activity-history";
 import {
   Card,
   CardActionLabel,
@@ -31,7 +32,11 @@ export default function RecentActivity({
         ))}
       </CardContent>
       <CardFooter>
-        <CardActionLabel>View all activity</CardActionLabel>
+        <ActivityHistory>
+          <button type="button" className="min-h-8 rounded-sm">
+            <CardActionLabel>View all activity</CardActionLabel>
+          </button>
+        </ActivityHistory>
       </CardFooter>
     </Card>
   );

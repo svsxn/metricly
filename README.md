@@ -17,19 +17,25 @@ Both pages use local fixtures. They run without a Supabase account or environmen
 
 ## What works today
 
-Overview and Customers use a fixed demo snapshot at the close of November 30, 2026. Narrow displays keep the customer name, plan, status and monthly recurring revenue visible. Select a row or press Enter on its details button for the full record.
+Overview and Customers open on November 2026. Choose any inclusive range from December 1, 2025 through November 30, 2026, or use a preset and press Apply. Both pages share the range while navigating. Refresh requests the current route again and preserves the controls. A full browser reload restores the default period. Narrow displays keep the customer name, plan, status and monthly recurring revenue visible. Select a row or press Enter on its details button for the full record.
 
 The directory supports search by name or email, combined plan and status filters, oldest or newest ordering, and pagination. Reset returns to the first unfiltered page. These controls affect the directory only.
 
-The dashboard shows the latest reporting month and a trailing year of trends. The date picker and chart period menus currently change their own selection only. Exports, editing and the remaining sidebar destinations are unfinished.
+Each chart has its own daily, weekly, monthly or yearly interval. Weekly groups start at the beginning of the selection. Calendar groups include partial months and years. Each point is the closing balance for its group.
+
+Use the search icon to look up an account, the bell to search report activity, or the profile menu to change appearance. The channel report includes user, account, subscription and revenue totals.
+
+Export creates CSV files locally. The summary includes the selected period and its comparison. Daily balances, activity and acquisition downloads cover the report. On Customers, Matching customers includes every filtered result in the current sort order across all pages. No customer data is sent to a service.
+
+The demo is read-only. Editing and the destinations marked Soon are unfinished.
 
 ## How the sample data works
 
 - The directory contains 2,486 fictional accounts. The generator uses a repeatable sequence and reserved example.com email addresses. Reloading the page gives the same records.
-- Monthly revenue is the sum of active subscriptions at month end. Trial and canceled accounts contribute zero. Customers include all three statuses. An account is at risk after at least 14 days of inactivity on an active plan.
-- Active users are people across those accounts, grouped by the account's acquisition channel. Visits, historical user totals and historical inactivity counts are simulated separately.
-- Conversion divides new paid subscriptions by visits. Churn divides cancellations from the opening subscriber base by its size. Card changes are relative to the preceding month.
-- `src/data/catalog.ts` defines the reporting date, plan prices and risk rule. `src/data/customers.ts` creates the directory. `src/data/overview.ts` reconstructs monthly totals from lifecycle dates and supplies both activity feeds. `src/data/stats.ts` builds comparisons and sparklines.
+- Monthly revenue is the sum of active subscriptions at the report end. Trial and canceled accounts contribute zero. Customers include all three statuses. An account is at risk after at least 14 days of inactivity on an active plan.
+- Active users are simulated seats on active and trial accounts grouped by acquisition channel. Earlier sessions and usage are estimated for reports that predate each account's last recorded session. Activity times are relative to the selected end date.
+- Conversion divides new paid subscriptions by visits. Churn divides cancellations from the opening subscriber base by its size. Monthly visit totals are prorated for partial months. Full calendar months compare with the preceding calendar months. Other ranges compare with the previous span of equal length. Relative changes with a zero baseline display N/A.
+- `src/data/catalog.ts` defines reporting limits, plan prices and risk rule. `src/data/customers.ts` creates the directory. `src/data/overview.ts` reconstructs daily balances from lifecycle dates and supplies both activity feeds. `src/data/stats.ts` builds comparisons and sparklines.
 
 ## Where to make changes
 

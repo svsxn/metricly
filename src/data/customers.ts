@@ -207,9 +207,7 @@ export function customersAt(date: string): readonly Customer[] {
         account.eventMinute;
       const lastActiveMinutesAgo = Math.min(
         lastEvent,
-        elapsed >= 0
-          ? elapsed
-          : Math.min(((elapsed % cadence) + cadence) % cadence),
+        elapsed >= 0 ? elapsed : ((elapsed % cadence) + cadence) % cadence,
       );
       return {
         id: account.id,

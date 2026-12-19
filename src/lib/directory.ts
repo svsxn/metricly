@@ -17,10 +17,9 @@ export const defaultFilters: Filters = {
 
 // Customer fixtures are ordered newest first. Filter before slicing so search
 // covers the complete directory and reversing can't mutate the source rows.
-export function directoryPage(
+export function matchingCustomers(
   accounts: readonly Customer[],
   filters: Filters,
-  requestedPage: number,
 ) {
   const query = filters.query.trim().toLowerCase();
   const matches = accounts.filter((account) => {
@@ -39,6 +38,15 @@ export function directoryPage(
     );
   });
   if (filters.sort === "oldest") matches.reverse();
+  return matches;
+}
+
+export function directoryPage(
+  accounts: readonly Customer[],
+  filters: Filters,
+  requestedPage: number,
+) {
+  const matches = matchingCustomers(accounts, filters);
   const total = matches.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pageCount, Math.max(1, requestedPage));

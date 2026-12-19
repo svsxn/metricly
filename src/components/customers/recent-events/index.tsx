@@ -1,3 +1,4 @@
+import ActivityHistory from "@/components/dashboard/activity-history";
 import {
   ArrowUpCircleIcon,
   CreditCardIcon,
@@ -67,7 +68,11 @@ export default function RecentEvents({
           })}
       </CardContent>
       <CardFooter>
-        <CardActionLabel revealArrow>View all events</CardActionLabel>
+        <ActivityHistory>
+          <button type="button" className="min-h-8 rounded-sm">
+            <CardActionLabel revealArrow>View all events</CardActionLabel>
+          </button>
+        </ActivityHistory>
       </CardFooter>
     </Card>
   );

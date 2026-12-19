@@ -39,14 +39,17 @@ export function dailyPoints(range: Period): DataPoint[] {
 }
 
 function acquisition(customers: readonly Customer[]): Channel[] {
-  const counts = { direct: 0, search: 0, referral: 0, social: 0, email: 0 };
-  for (const account of customers)
-    counts[account.channel] += account.activeUsers;
-  return (Object.keys(CHANNEL_NAMES) as Channel["id"][]).map((id) => ({
-    id,
-    name: CHANNEL_NAMES[id],
-    amount: counts[id],
-  }));
+  return (Object.keys(CHANNEL_NAMES) as Channel["id"][]).map((id) => {
+    const accounts = customers.filter((c) => c.channel === id);
+    return {
+      id,
+      name: CHANNEL_NAMES[id],
+      accounts: accounts.length,
+      subscriptions: accounts.filter((c) => c.status === "Active").length,
+      revenue: accounts.reduce((total, c) => total + c.mrr, 0),
+      amount: accounts.reduce((total, c) => total + c.activeUsers, 0),
+    };
+  });
 }
 
 // Seed the most recent demo activity, then derive earlier events from real

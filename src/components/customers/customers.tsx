@@ -18,6 +18,7 @@ export default function Customers() {
     <>
       <Header
         title="Customers"
+        filters={filters}
         description={`Customer accounts and subscriptions as of ${formatDate(range.to)}.`}
       />
       <div className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 @min-[34rem]/dashboard:grid-cols-2 @min-[66rem]/dashboard:grid-cols-3">

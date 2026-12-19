@@ -10,6 +10,9 @@ export type Channel = {
   id: "direct" | "search" | "referral" | "social" | "email";
   name: string;
   amount: number;
+  accounts: number;
+  subscriptions: number;
+  revenue: number;
 };
 
 export type DataPoint = {
