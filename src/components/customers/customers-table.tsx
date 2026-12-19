@@ -1,14 +1,8 @@
-import type { ReactNode } from "react";
-import { MoreHorizontalIcon } from "lucide-react";
+"use client";
+
+import { Fragment, useId, useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -28,7 +22,7 @@ import { cn } from "@/lib/utils";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
 
-const badgeClass = "p-1 rounded-[3px] font-semibold";
+const badgeClass = "px-1.5 rounded font-medium";
 
 const planStyles: Record<Customer["plan"], string> = {
   Business: "bg-primary/25 text-primary dark:text-violet-300",
@@ -42,145 +36,88 @@ const statusStyles: Record<Customer["status"], string> = {
   Canceled: "bg-red-500/20 text-red-800 dark:text-red-300",
 };
 
-function CustomerIdentity({ name, email }: Pick<Customer, "name" | "email">) {
+const statusText = {
+  Active: "text-emerald-700 dark:text-emerald-400",
+  Trial: "text-amber-700 dark:text-amber-400",
+  Canceled: "text-red-700 dark:text-red-400",
+};
+
+const avatarColors = {
+  Business: "bg-primary/20 text-violet-700 dark:text-violet-300",
+  Pro: "bg-blue-500/15 text-blue-800 dark:text-blue-300",
+  Basic: "bg-muted text-muted-foreground",
+};
+
+function Identity({ name, email, plan, status }: Customer) {
   return (
-    <div className="flex items-center gap-2 leading-tight">
-      <div
+    <div className="flex items-center gap-2.5">
+      <span
         aria-hidden="true"
-        className="flex items-center justify-center text-xs size-7 shrink-0 bg-primary rounded-full"
+        className={cn(
+          styles.avatar,
+          "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium",
+          avatarColors[plan],
+        )}
       >
         {getInitials(name)}
-      </div>
-      <div>
-        <p>{name}</p>
-        <p className="text-muted-foreground">{email}</p>
+      </span>
+      <div className="min-w-0">
+        <p className="truncate font-medium">{name}</p>
+        <div className="mt-0.5 text-xs leading-4 text-muted-foreground">
+          <p className={cn(styles.email, "truncate")}>{email}</p>
+          <div className={styles.summary}>
+            {plan}{" "}
+            <span className={cn(styles.inlineStatus, statusText[status])}>
+              <span aria-hidden="true" className="mr-1.5 ml-0.5 text-muted-foreground">
+                ·
+              </span>
+              {status}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function CustomerActions({ name }: Pick<Customer, "name">) {
+function Usage({ value }: { value: number }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={`Actions for ${name}`}
-          variant="ghost"
-          size="icon"
-          className="size-10 lg:size-8"
-        >
-          <MoreHorizontalIcon />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem disabled>Edit</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled variant="destructive">
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2 text-[13px] tabular-nums">
+      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${value * 100}%` }}
+        />
+      </div>
+      {formatPercent(value)}
+    </div>
   );
 }
 
-type Column = {
-  header: string;
-  className?: string;
-  cellClassName?: string;
-  compact?: "identity" | "email" | "actions";
-  render: (customer: Customer) => ReactNode;
-};
-
-const billingColumns: Column[] = [
-  {
-    header: "Plan",
-    render: ({ plan }) => (
-      <Badge className={cn(badgeClass, planStyles[plan])}>{plan}</Badge>
-    ),
-  },
-  {
-    header: "Status",
-    render: ({ status }) => (
-      <Badge className={cn(badgeClass, statusStyles[status])}>{status}</Badge>
-    ),
-  },
-  { header: "MRR", render: ({ mrr }) => formatMoney(mrr) },
-];
-
-const joined: Column = {
-  header: "Joined",
-  cellClassName: "text-muted-foreground",
-  render: (customer) => formatDate(customer.joined),
-};
-
-const actions: Column = {
-  header: "Actions",
-  className: "text-right",
-  compact: "actions",
-  render: ({ name }) => <CustomerActions name={name} />,
-};
-
-const recent: Column[] = [
-  {
-    header: "Customer",
-    compact: "identity",
-    cellClassName: "font-medium",
-    render: ({ name }) => name,
-  },
-  {
-    header: "Email",
-    compact: "email",
-    cellClassName: "text-muted-foreground",
-    render: ({ email }) => email,
-  },
-  ...billingColumns,
-  joined,
-  actions,
-];
-
-const directory: Column[] = [
-  {
-    header: "Customer",
-    compact: "identity",
-    cellClassName: "font-medium",
-    render: ({ name, email }) => <CustomerIdentity name={name} email={email} />,
-  },
-  ...billingColumns,
-  {
-    header: "Usage",
-    render: ({ usage }) => (
-      <div className="flex items-center gap-2">
-        <div
-          className={cn(
-            styles.bar,
-            "w-24 h-2 rounded-full bg-muted overflow-hidden",
-          )}
-        >
-          <div
-            className="h-full bg-primary"
-            style={{ width: `${usage * 100}%` }}
-          />
+function Details({ customer }: { customer: Customer }) {
+  return (
+    <div className="rounded-md border bg-background/50 px-3 py-3 text-[13px] whitespace-normal">
+      <p className="wrap-anywhere font-medium">{customer.name}</p>
+      <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
+      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+        <div>
+          <dt className="mb-1 text-xs text-muted-foreground">Joined</dt>
+          <dd>{formatDate(customer.joined)}</dd>
         </div>
-        <p className="text-[13px] text-muted-foreground">
-          {formatPercent(usage)}
-        </p>
-      </div>
-    ),
-  },
-  joined,
-  {
-    header: "Last active",
-    render: ({ lastActiveMinutesAgo }) => (
-      <div className="flex items-center gap-2">
-        <div className="size-2 rounded-full bg-emerald-500" />
-        <p className="text-[13px] text-muted-foreground">
-          {formatTimeAgo(lastActiveMinutesAgo)}
-        </p>
-      </div>
-    ),
-  },
-  actions,
-];
+        <div>
+          <dt className="mb-1 text-xs text-muted-foreground">Last active</dt>
+          <dd>{formatTimeAgo(customer.lastActiveMinutesAgo)}</dd>
+        </div>
+        <div>
+          <dt className="mb-1 text-xs text-muted-foreground">Usage</dt>
+          <dd>
+            <Usage value={customer.usage} />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
 
 type Props = {
   customers: readonly Customer[];
@@ -188,62 +125,133 @@ type Props = {
 };
 
 export default function CustomersTable({ customers, variant }: Props) {
-  const columns = variant === "recent" ? recent : directory;
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const tableId = useId();
+  const directory = variant === "directory";
+  const columnCount = directory ? 8 : 6;
 
   return (
     <div className={styles.container}>
       <Table
-        role="table"
         className={styles.table}
-        aria-label={
-          variant === "recent" ? "Recent customers" : "Customer directory"
-        }
+        aria-label={directory ? "Customer directory" : "Recent customers"}
       >
-        <TableHeader role="rowgroup">
-          <TableRow role="row" className="hover:bg-transparent">
-            {columns.map(({ header, className }) => (
-              <TableHead
-                key={header}
-                role="columnheader"
-                scope="col"
-                className={cn("h-8 px-1 text-muted-foreground", className)}
-              >
-                {header}
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col">Customer</TableHead>
+            <TableHead scope="col" className={styles.plan}>
+              Plan
+            </TableHead>
+            <TableHead scope="col" className={styles.status}>
+              Status
+            </TableHead>
+            <TableHead scope="col" className={styles.money}>
+              MRR
+            </TableHead>
+            {directory && (
+              <TableHead scope="col" className={styles.usage}>
+                Usage
               </TableHead>
-            ))}
+            )}
+            <TableHead scope="col" className={styles.joined}>
+              Joined
+            </TableHead>
+            {directory && (
+              <TableHead scope="col" className={styles.active}>
+                Last active
+              </TableHead>
+            )}
+            <TableHead scope="col" className={styles.toggle}>
+              <span className="sr-only">Details</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody role="rowgroup">
-          {customers.map((customer) => (
-            <TableRow key={customer.id} role="row" className={styles[variant]}>
-              {columns.map(
-                ({ header, className, cellClassName, compact, render }) => (
-                  <TableCell
-                    key={header}
-                    role="cell"
-                    className={cn(
-                      "py-1",
-                      className,
-                      cellClassName,
-                      compact && styles[compact],
-                    )}
-                  >
-                    {!compact && (
-                      <span className={styles.label} aria-hidden="true">
-                        {header}
-                      </span>
-                    )}
-                    {render(customer)}
+        <TableBody>
+          {customers.map((customer) => {
+            const {
+              id,
+              plan,
+              status,
+              mrr,
+              joined,
+              usage,
+              lastActiveMinutesAgo,
+            } = customer;
+            const open = expanded === id;
+            const detailsId = `${tableId}-${id}`;
+            return (
+              <Fragment key={id}>
+                <TableRow className={cn(styles.row, open && "border-b-0")}>
+                  <TableCell>
+                    <Identity {...customer} />
                   </TableCell>
-                ),
-              )}
-            </TableRow>
-          ))}
-          {customers.length === 0 && (
+                  <TableCell className={styles.plan}>
+                    <Badge className={cn(badgeClass, planStyles[plan])}>
+                      {plan}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className={styles.status}>
+                    <Badge className={cn(badgeClass, statusStyles[status])}>
+                      {status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className={cn(styles.money, "tabular-nums")}>
+                    {formatMoney(mrr)}
+                  </TableCell>
+                  {directory && (
+                    <TableCell className={styles.usage}>
+                      <Usage value={usage} />
+                    </TableCell>
+                  )}
+                  <TableCell
+                    className={cn(styles.joined, "text-muted-foreground")}
+                  >
+                    {formatDate(joined)}
+                  </TableCell>
+                  {directory && (
+                    <TableCell
+                      className={cn(
+                        styles.active,
+                        "text-[13px] text-muted-foreground",
+                      )}
+                    >
+                      {formatTimeAgo(lastActiveMinutesAgo)}
+                    </TableCell>
+                  )}
+                  <TableCell className={styles.toggle}>
+                    <button
+                      type="button"
+                      aria-label={`Details for ${customer.name}`}
+                      aria-expanded={open}
+                      aria-controls={open ? detailsId : undefined}
+                      className="ml-auto mr-1 flex size-6 items-center justify-center rounded-sm text-muted-foreground after:absolute after:inset-0 aria-expanded:text-foreground"
+                      onClick={() => setExpanded(open ? null : id)}
+                    >
+                      <ChevronDownIcon
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4 transition-transform",
+                          open && "rotate-180",
+                        )}
+                      />
+                    </button>
+                  </TableCell>
+                </TableRow>
+                {open && (
+                  <TableRow id={detailsId} className="hover:bg-transparent">
+                    <TableCell colSpan={columnCount} className="px-0 pt-0 pb-3">
+                      <Details customer={customer} />
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
+          {!customers.length && (
             <TableRow>
               <TableCell
-                colSpan={columns.length}
-                className="col-span-full text-center text-muted-foreground"
+                colSpan={columnCount}
+                className="py-8 text-center text-muted-foreground"
               >
                 No customers found
               </TableCell>

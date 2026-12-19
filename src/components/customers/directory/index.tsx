@@ -31,10 +31,10 @@ export default function Directory({ customers, total, pageSize }: Props) {
   );
 
   return (
-    <Card className="col-span-full">
+    <Card className="col-span-full @container/directory">
       <CardHeader>
         <CardTitle>Customer Directory</CardTitle>
-        <CardAction className="flex items-center gap-4">
+        <CardAction className="hidden items-center gap-4 @min-[26rem]/directory:flex">
           <Button
             disabled
             variant="outline"
