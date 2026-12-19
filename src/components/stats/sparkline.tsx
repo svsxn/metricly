@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Area, AreaChart } from "recharts";
+import { Area, AreaChart, YAxis } from "recharts";
 import type { Metric } from "@/types/analytics";
 import { type ChartConfig, ChartContainer } from "../ui/chart";
 
@@ -36,6 +36,7 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
           left: 0,
         }}
       >
+        <YAxis hide domain={["dataMin", "dataMax"]} />
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity={0.35} />
           <stop offset="100%" stopColor={color} stopOpacity={0} />

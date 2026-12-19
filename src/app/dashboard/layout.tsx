@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ReportProvider } from "@/components/dashboard/report-provider";
 import Sidebar from "@/components/sidebar";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -16,7 +17,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className="@container/dashboard min-w-0 flex-1 p-4 outline-none sm:p-6"
       >
-        {children}
+        <ReportProvider>{children}</ReportProvider>
       </main>
     </div>
   );

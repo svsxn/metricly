@@ -7,12 +7,20 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import type { MonthlyMetrics, Series } from "@/types/analytics";
-import { formatAxisTick, formatDollars, formatNumber } from "@/lib/format";
+import type { DataPoint, Series } from "@/types/analytics";
+import {
+  formatAxisTick,
+  formatDate,
+  formatDollars,
+  formatNumber,
+} from "@/lib/format";
+
+import type { Interval } from "@/data/periods";
 
 type Props = {
+  interval: Interval;
   series: Series;
-  data: MonthlyMetrics[];
+  data: DataPoint[];
 };
 
 const chartConfig = {
@@ -20,7 +28,7 @@ const chartConfig = {
   users: { label: "Users", color: "var(--chart-2)" },
 };
 
-export default function ChartArea({ data, series }: Props) {
+export default function ChartArea({ data, series, interval }: Props) {
   const gradientId = useId();
   const { color, label } = chartConfig[series];
   const format = series === "revenue" ? formatDollars : formatNumber;
@@ -32,7 +40,12 @@ export default function ChartArea({ data, series }: Props) {
           className="h-1 w-4 shrink-0 rounded-full"
           style={{ backgroundColor: color }}
         />
-        {label}
+        {label}{" "}
+        <span className="ml-auto text-xs">
+          {data.length === 1
+            ? formatDate(data[0].date)
+            : `As of ${formatDate(data[data.length - 1].date)}`}
+        </span>
       </div>
       <ChartContainer
         config={chartConfig}
@@ -40,7 +53,7 @@ export default function ChartArea({ data, series }: Props) {
       >
         <AreaChart
           accessibilityLayer
-          aria-label={`${label} by month`}
+          aria-label={`${label}, ${interval}`}
           data={data}
           margin={{
             left: 2,
@@ -50,15 +63,25 @@ export default function ChartArea({ data, series }: Props) {
         >
           <CartesianGrid vertical={false} />
           <XAxis
-            dataKey="month"
+            dataKey="date"
             interval="preserveStartEnd"
             minTickGap={10}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            tickFormatter={(value) => value.slice(0, 3)}
+            tickFormatter={(value: string) =>
+              interval === "Yearly"
+                ? value.slice(0, 4)
+                : interval === "Monthly"
+                  ? formatDate(value).slice(0, 3)
+                  : formatDate(value).split(",")[0]
+            }
           />
           <YAxis
+            domain={[
+              (min: number) => Math.max(0, Math.floor(min * 0.94)),
+              "auto",
+            ]}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -69,6 +92,7 @@ export default function ChartArea({ data, series }: Props) {
             cursor={false}
             content={
               <ChartTooltipContent
+                labelFormatter={(value) => formatDate(String(value))}
                 formatter={(value) => (
                   <>
                     <span className="text-muted-foreground">{label}</span>
@@ -85,6 +109,7 @@ export default function ChartArea({ data, series }: Props) {
             <stop offset="95%" stopColor={color} stopOpacity={0.1} />
           </linearGradient>
           <Area
+            dot={data.length === 1 ? { r: 4 } : false}
             dataKey={series}
             isAnimationActive={false}
             type="linear"

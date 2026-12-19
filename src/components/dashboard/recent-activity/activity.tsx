@@ -7,6 +7,7 @@ import {
   DollarSignIcon,
   type LucideIcon,
   UserIcon,
+  XCircleIcon,
 } from "lucide-react";
 
 type ActivityConfig = {
@@ -35,6 +36,11 @@ const activityMap: Record<Activity["type"], ActivityConfig> = {
     Icon: BadgeCheckIcon,
     title: "Plan upgraded",
     classes: "bg-accent-amber",
+  },
+  cancellation: {
+    Icon: XCircleIcon,
+    title: "Subscription canceled",
+    classes: "bg-accent-rose",
   },
   trial: {
     Icon: Clock4Icon,

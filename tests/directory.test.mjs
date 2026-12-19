@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CUSTOMERS, STATUS_COUNTS } from "../src/data/customers.ts";
+import { CUSTOMERS, breakdown } from "../src/data/customers.ts";
 import { PAGE_SIZE, isAtRisk } from "../src/data/catalog.ts";
 import { defaultFilters, directoryPage } from "../src/lib/directory.ts";
 
@@ -44,7 +44,10 @@ test("customer search trims, ignores case and finds records beyond page one by n
 
 test("status, risk and plan filters compose before sorting and pagination", () => {
   const newest = CUSTOMERS[0].id;
-  assert.equal(directory({ status: "Trial" }).total, STATUS_COUNTS.Trial);
+  assert.equal(
+    directory({ status: "Trial" }).total,
+    breakdown(CUSTOMERS).statuses.Trial,
+  );
   assert.equal(
     directory({ status: "risk" }).total,
     CUSTOMERS.filter(isAtRisk).length,

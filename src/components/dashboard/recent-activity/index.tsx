@@ -5,20 +5,29 @@ import {
   CardFooter,
   CardTitle,
 } from "@/components/card";
-import type { Activity } from "@/types/analytics";
+import type { CustomerEvent } from "@/types/customers";
 import ActivityRow from "./activity";
 
 export default function RecentActivity({
   activities,
 }: {
-  activities: readonly Activity[];
+  activities: readonly CustomerEvent[];
 }) {
   return (
     <Card className="@max-[56rem]/dashboard:col-span-full">
       <CardTitle>Recent Activity</CardTitle>
       <CardContent className="flex flex-1 flex-col justify-between gap-1">
-        {activities.map((activity) => (
-          <ActivityRow key={activity.id} {...activity} />
+        {!activities.length && (
+          <p className="text-sm text-muted-foreground">
+            No activity in this range.
+          </p>
+        )}
+        {activities.slice(0, 5).map((activity) => (
+          <ActivityRow
+            key={activity.id}
+            {...activity}
+            description={`${activity.customer} ${activity.description}`}
+          />
         ))}
       </CardContent>
       <CardFooter>

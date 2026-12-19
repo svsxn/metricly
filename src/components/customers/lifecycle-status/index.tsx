@@ -1,11 +1,15 @@
-import { STATUS_COUNTS } from "@/data/customers";
+import type { Customer } from "@/types/customers";
 import Breakdown from "../breakdown";
 
-export default function LifecycleStatus() {
+export default function LifecycleStatus({
+  counts,
+}: {
+  counts: Record<Customer["status"], number>;
+}) {
   return (
     <Breakdown
       title="Lifecycle Status"
-      counts={STATUS_COUNTS}
+      counts={counts}
       colors={{
         Active: "bg-accent-teal",
         Trial: "bg-accent-amber",

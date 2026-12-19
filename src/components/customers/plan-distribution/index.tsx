@@ -1,11 +1,15 @@
-import { PLAN_COUNTS } from "@/data/customers";
+import type { Customer } from "@/types/customers";
 import Breakdown from "../breakdown";
 
-export default function PlanDistribution() {
+export default function PlanDistribution({
+  counts,
+}: {
+  counts: Record<Customer["plan"], number>;
+}) {
   return (
     <Breakdown
       title="Plan Distribution"
-      counts={PLAN_COUNTS}
+      counts={counts}
       colors={{
         Basic: "bg-slate-400",
         Pro: "bg-accent-blue",

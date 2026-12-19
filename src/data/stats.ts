@@ -1,25 +1,113 @@
 import type { Metric, MetricId } from "@/types/analytics";
-import { HISTORY } from "./overview.ts";
+import { isAtRisk } from "./catalog.ts";
+import { CUSTOMERS, customersAt } from "./customers.ts";
+import {
+  daysIn,
+  previousPeriod,
+  shortPeriod,
+  shift,
+  type Period,
+} from "./periods.ts";
 
-const current = HISTORY[HISTORY.length - 1];
-const previous = HISTORY[HISTORY.length - 2];
-const comparison = `${previous.month.slice(0, 3)} 1 – ${Number(previous.end.slice(-2))}`;
+type Totals = Record<MetricId, number>;
 
-function metric(id: MetricId): Metric {
-  const value = current[id];
-  const baseline = previous[id];
+// Simulated visits per calendar month, January through December.
+// Differences of cumulative counts keep partial-month ranges additive.
+const visits = [
+  1512, 1468, 1630, 1792, 1748, 1826, 1954, 2083, 2358, 2466, 2894, 1420,
+];
+function traffic({ from, to }: Period) {
+  const date = new Date(from);
+  let count = 0;
+  while (date.getTime() <= Date.parse(to)) {
+    const month = date.getUTCMonth();
+    const length = new Date(
+      Date.UTC(date.getUTCFullYear(), month + 1, 0),
+    ).getUTCDate();
+    const start = date.getUTCDate() - 1;
+    const last = Math.min(
+      length,
+      start + 1 + (Date.parse(to) - date.getTime()) / 86400000,
+    );
+    count +=
+      Math.floor((last * visits[month]) / length) -
+      Math.floor((start * visits[month]) / length);
+    date.setUTCMonth(month + 1, 1);
+  }
+  return count;
+}
+
+function totals(range: Period, customers = customersAt(range.to)): Totals {
+  const { from, to } = range;
+  let revenue = 0,
+    users = 0,
+    subscriptions = 0,
+    trials = 0,
+    atRisk = 0;
+  for (const customer of customers) {
+    revenue += customer.mrr;
+    users += customer.activeUsers;
+    if (customer.status === "Active") subscriptions++;
+    if (customer.status === "Trial") trials++;
+    if (isAtRisk(customer)) atRisk++;
+  }
+  let opening = 0,
+    lost = 0,
+    conversions = 0;
+  for (const { activated, canceled } of CUSTOMERS) {
+    if (!activated || activated > to || (canceled && canceled < from)) continue;
+    if (activated >= from) conversions++;
+    else {
+      opening++;
+      if (canceled && canceled <= to) lost++;
+    }
+  }
   return {
-    id,
-    value,
-    change: baseline ? (value - baseline) / baseline : 0,
-    comparison,
-    trend: HISTORY.map((month) => ({ value: month[id] })),
+    revenue,
+    users,
+    customers: customers.length,
+    subscriptions,
+    trials,
+    atRisk,
+    conversion: conversions / traffic(range),
+    churn: opening ? lost / opening : 0,
   };
 }
 
-export const OVERVIEW_METRICS = (
-  ["revenue", "users", "conversion", "churn"] as const
-).map(metric);
-export const CUSTOMER_METRICS = (
-  ["customers", "subscriptions", "trials", "atRisk"] as const
-).map(metric);
+export function reportMetrics(
+  range: Period,
+  customers: ReturnType<typeof customersAt>,
+) {
+  const previous = previousPeriod(range);
+  const baseline = totals(previous);
+  const current = totals(range, customers);
+  const days = daysIn(range);
+  const samples = Math.min(12, days);
+  // Sample the running report at even intervals, always ending at the headline value.
+  const history = Array.from({ length: samples }, (_, i) =>
+    i === samples - 1
+      ? current
+      : totals({
+          from: range.from,
+          to: shift(range.from, Math.round(((days - 1) * i) / (samples - 1))),
+        }),
+  );
+  const metric = (id: MetricId): Metric => ({
+    id,
+    value: current[id],
+    change: baseline[id] ? (current[id] - baseline[id]) / baseline[id] : null,
+    comparison: days === 365 ? "prior year" : shortPeriod(previous),
+    trend: history.map((row) => ({ value: row[id] })),
+  });
+  return {
+    current,
+    previous,
+    baseline,
+    overview: (["revenue", "users", "conversion", "churn"] as const).map(
+      metric,
+    ),
+    customers: (
+      ["customers", "subscriptions", "trials", "atRisk"] as const
+    ).map(metric),
+  };
+}

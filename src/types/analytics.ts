@@ -1,7 +1,7 @@
 export type Activity = {
   id: string;
   customerId: string;
-  type: "user" | "subscription" | "payment" | "plan" | "trial";
+  type: "user" | "subscription" | "payment" | "plan" | "trial" | "cancellation";
   description: string;
   minutesAgo: number;
 };
@@ -12,13 +12,13 @@ export type Channel = {
   amount: number;
 };
 
-export type MonthlyMetrics = {
-  month: string;
+export type DataPoint = {
+  date: string;
   revenue: number;
   users: number;
 };
 
-export type Series = Exclude<keyof MonthlyMetrics, "month">;
+export type Series = "revenue" | "users";
 
 export type MetricId =
   | "revenue"
@@ -33,7 +33,7 @@ export type MetricId =
 export type Metric = {
   id: MetricId;
   value: number;
-  change: number;
+  change: number | null;
   comparison: string;
   trend: { value: number }[];
 };

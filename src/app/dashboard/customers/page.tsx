@@ -1,28 +1,7 @@
-import Directory from "@/components/customers/directory";
-import LifecycleStatus from "@/components/customers/lifecycle-status";
-import PlanDistribution from "@/components/customers/plan-distribution";
-import RecentEvents from "@/components/customers/recent-events";
-import Header from "@/components/header";
-import Stats from "@/components/stats";
-import { CUSTOMER_EVENTS } from "@/data/overview";
-import { CUSTOMER_METRICS } from "@/data/stats";
+import Customers from "@/components/customers/customers";
 
 export const metadata = { title: "Customers" };
 
 export default function CustomersPage() {
-  return (
-    <>
-      <Header
-        title={metadata.title}
-        description="Manage customer accounts, subscriptions, and lifecycle status."
-      />
-      <div className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 @min-[34rem]/dashboard:grid-cols-2 @min-[66rem]/dashboard:grid-cols-3">
-        <Stats data={CUSTOMER_METRICS} />
-        <Directory />
-        <PlanDistribution />
-        <LifecycleStatus />
-        <RecentEvents events={CUSTOMER_EVENTS} />
-      </div>
-    </>
-  );
+  return <Customers />;
 }

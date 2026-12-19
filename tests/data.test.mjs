@@ -1,25 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PRICES, REPORT_END, isAtRisk } from "../src/data/catalog.ts";
-import { OVERVIEW_METRICS, CUSTOMER_METRICS } from "../src/data/stats.ts";
 import {
   CUSTOMERS,
   TOTAL_CUSTOMERS,
-  PLAN_COUNTS,
-  STATUS_COUNTS,
+  customersAt,
 } from "../src/data/customers.ts";
+import { createReport } from "../src/data/overview.ts";
 import {
-  ACTIVE_USERS,
-  ACTIVITIES,
-  CUSTOMER_EVENTS,
-  HISTORY,
-  CHANNELS,
-  MONTHLY_METRICS,
-  MONTHLY_REVENUE,
-} from "../src/data/overview.ts";
+  DEFAULT_PERIOD,
+  previousPeriod,
+  presets,
+  groupPoints,
+  daysIn,
+} from "../src/data/periods.ts";
+
+const report = createReport(DEFAULT_PERIOD);
+const {
+  events: CUSTOMER_EVENTS,
+  channels: CHANNELS,
+  plans: PLAN_COUNTS,
+  statuses: STATUS_COUNTS,
+} = report;
 
 test("demo lists have unique, stable row keys", () => {
-  for (const list of [CUSTOMERS, CUSTOMER_EVENTS, ACTIVITIES, CHANNELS]) {
+  for (const list of [CUSTOMERS, CUSTOMER_EVENTS, CHANNELS]) {
     const keys = list.map((item) => item.id);
     assert.ok(keys.every(Boolean));
     assert.equal(new Set(keys).size, list.length);
@@ -27,9 +32,9 @@ test("demo lists have unique, stable row keys", () => {
 });
 
 test("the last chart values agree with the summary and acquisition totals", () => {
-  const latest = MONTHLY_METRICS.at(-1);
-  assert.equal(latest.revenue, MONTHLY_REVENUE);
-  assert.equal(latest.users, ACTIVE_USERS);
+  const latest = report.points.at(-1);
+  assert.equal(latest.revenue, report.metrics.current.revenue);
+  assert.equal(latest.users, report.metrics.current.users);
   assert.equal(
     latest.users,
     CHANNELS.reduce((sum, item) => sum + item.amount, 0),
@@ -81,8 +86,8 @@ test("each row belongs to one plan and lifecycle stage, and only paying accounts
 });
 
 test("customer totals, active users, revenue and recent events reconcile to the directory", () => {
-  const latest = HISTORY.at(-1);
-  assert.equal(latest.end, REPORT_END);
+  const latest = report.metrics.current;
+  assert.equal(report.range.to, REPORT_END);
   assert.equal(latest.customers, TOTAL_CUSTOMERS);
   assert.equal(latest.subscriptions, STATUS_COUNTS.Active);
   assert.equal(latest.trials, STATUS_COUNTS.Trial);
@@ -104,43 +109,114 @@ test("customer totals, active users, revenue and recent events reconcile to the 
     const row = CUSTOMERS.find((row) => row.id === event.customerId);
     assert.equal(row.name, event.customer);
     assert.ok(event.minutesAgo >= row.lastActiveMinutesAgo);
-    assert.ok(
-      ACTIVITIES.some(
-        (activity) =>
-          activity.customerId === row.id &&
-          activity.minutesAgo === event.minutesAgo,
-      ),
-    );
+    assert.ok(event.minutesAgo < 1440 * daysIn(DEFAULT_PERIOD));
   }
 });
 
-test("each trend and comparison follows its own 12 monthly observations", () => {
-  assert.equal(HISTORY.length, 12);
-  for (const metric of [...OVERVIEW_METRICS, ...CUSTOMER_METRICS]) {
-    const series = HISTORY.map((snapshot) => snapshot[metric.id]);
-    assert.deepEqual(
-      metric.trend.map((point) => point.value),
-      series,
-    );
-    assert.equal(metric.value, series.at(-1));
+test("calendar months and rolling periods compare against the appropriate previous span", () => {
+  assert.deepEqual(previousPeriod(DEFAULT_PERIOD), {
+    from: "2026-10-01",
+    to: "2026-10-31",
+  });
+  assert.deepEqual(previousPeriod({ from: "2026-01-01", to: "2026-03-31" }), {
+    from: "2025-10-01",
+    to: "2025-12-31",
+  });
+  assert.deepEqual(previousPeriod(presets["Last 7 days"]), {
+    from: "2026-11-17",
+    to: "2026-11-23",
+  });
+  assert.deepEqual(previousPeriod({ from: "2026-03-01", to: "2026-03-01" }), {
+    from: "2026-02-28",
+    to: "2026-02-28",
+  });
+});
+
+test("customer history includes no future joins, activations or cancellations", () => {
+  const past = createReport({ from: "2026-01-01", to: "2026-01-31" });
+  assert.equal(
+    past.accounts.length,
+    CUSTOMERS.filter((c) => c.joined <= past.range.to).length,
+  );
+  for (const row of past.accounts) {
+    const original = CUSTOMERS.find((c) => c.id === row.id);
+    assert.ok(row.joined <= past.range.to);
     assert.equal(
-      metric.change,
-      (series.at(-1) - series.at(-2)) / series.at(-2),
+      row.status,
+      original.canceled && original.canceled <= past.range.to
+        ? "Canceled"
+        : original.activated && original.activated <= past.range.to
+          ? "Active"
+          : "Trial",
+    );
+    assert.equal(row.mrr, row.status === "Active" ? PRICES[row.plan] : 0);
+    assert.ok(
+      row.lastActiveMinutesAgo >= 0 && row.usage >= 0 && row.usage <= 1,
     );
   }
-  for (const month of HISTORY) {
-    const rows = CUSTOMERS.filter((row) => row.joined <= month.end);
-    assert.equal(month.customers, rows.length);
-    assert.equal(
-      month.subscriptions,
-      rows.filter(
-        (row) =>
-          row.activated &&
-          row.activated <= month.end &&
-          (!row.canceled || row.canceled > month.end),
-      ).length,
+  assert.ok(past.recent.every((row) => row.joined >= past.range.from));
+  assert.ok(
+    past.events.every(
+      (event) => event.minutesAgo >= 0 && event.minutesAgo < 31 * 1440,
+    ),
+  );
+  assert.equal(
+    past.metrics.current.atRisk,
+    past.accounts.filter(isAtRisk).length,
+  );
+  assert.equal(
+    past.metrics.current.users,
+    past.channels.reduce((sum, c) => sum + c.amount, 0),
+  );
+});
+
+test("daily and grouped charts reconcile to account balances, including partial periods", () => {
+  const year = createReport(presets["Last 12 months"]);
+  assert.equal(year.points.length, 365);
+  for (const [interval, count] of [
+    ["Daily", 365],
+    ["Weekly", 53],
+    ["Monthly", 12],
+    ["Yearly", 2],
+  ]) {
+    const points = groupPoints(year.points, interval);
+    assert.equal(points.length, count);
+    assert.equal(points.at(-1).date, REPORT_END);
+    for (const point of points.filter(
+      (_, i) => interval !== "Daily" || i % 29 === 0,
+    )) {
+      const rows = customersAt(point.date);
+      assert.equal(
+        point.revenue,
+        rows.reduce((sum, row) => sum + row.mrr, 0),
+      );
+      assert.equal(
+        point.users,
+        rows.reduce((sum, row) => sum + row.activeUsers, 0),
+      );
+    }
+  }
+});
+
+test("trends end at each headline value, and zero baselines have no relative change", () => {
+  for (const period of [
+    ...Object.values(presets),
+    { from: "2026-07-14", to: "2026-07-14" },
+  ]) {
+    const { metrics, points } = createReport(period);
+    assert.equal(points.length, daysIn(period));
+    for (const metric of [...metrics.overview, ...metrics.customers]) {
+      const baseline = metrics.baseline[metric.id];
+      assert.equal(metric.trend.at(-1).value, metric.value);
+      assert.equal(
+        metric.change,
+        baseline ? (metric.value - baseline) / baseline : null,
+      );
+      assert.ok(metric.trend.every((point) => Number.isFinite(point.value)));
+    }
+    assert.ok(
+      metrics.current.conversion >= 0 && metrics.current.conversion <= 1,
     );
-    assert.ok(month.conversion >= 0 && month.conversion <= 1);
-    assert.ok(month.churn >= 0 && month.churn <= 1);
+    assert.ok(metrics.current.churn >= 0 && metrics.current.churn <= 1);
   }
 });

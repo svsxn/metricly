@@ -10,8 +10,8 @@ function MetricCard({ metric }: { metric: Metric }) {
   const { id, value, change, comparison, trend } = metric;
   const { Icon, label, color, format, lowerIsBetter } = metricDisplay[id];
   const styles = colors[color];
-  const Arrow = change < 0 ? ArrowDownIcon : ArrowUpIcon;
-  const improved = lowerIsBetter ? change < 0 : change > 0;
+  const Arrow = (change ?? 0) < 0 ? ArrowDownIcon : ArrowUpIcon;
+  const improved = change !== null && (lowerIsBetter ? change < 0 : change > 0);
 
   return (
     <Card className="@container/metric gap-1.5 p-3 sm:p-4 2xl:px-5">
@@ -40,19 +40,19 @@ function MetricCard({ metric }: { metric: Metric }) {
           className={cn(
             "flex items-center gap-1",
             improved ? "text-emerald-500" : "text-red-400",
-            change === 0 && "text-muted-foreground",
+            !change && "text-muted-foreground",
           )}
         >
-          {change !== 0 && <Arrow size={14} aria-hidden="true" />}
+          {!!change && <Arrow size={14} aria-hidden="true" />}
           <span>
-            {change > 0 && "+"}
-            {formatPercent(change)}
+            {change !== null && change > 0 && "+"}
+            {change === null ? "N/A" : formatPercent(change)}
           </span>
         </span>
         <span className="col-span-full text-muted-foreground @min-[12rem]/metric:col-span-1">
           vs {comparison}
         </span>
-        <Sparkline data={trend} color={styles.icon} />
+        {trend.length > 1 && <Sparkline data={trend} color={styles.icon} />}
       </div>
     </Card>
   );

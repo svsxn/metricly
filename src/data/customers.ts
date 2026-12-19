@@ -13,6 +13,8 @@ function daysAgo(days: number) {
 // Lifecycle dates allow past month-end totals to be reconstructed even for
 // accounts that subsequently converted or canceled.
 export type Account = Customer & {
+  seats: number;
+  eventMinute: number;
   activated: string | null;
   canceled: string | null;
 };
@@ -68,7 +70,10 @@ function createAccounts(): Account[] {
         : plan === "Pro"
           ? 2 + sample(8)
           : 1 + sample(2);
+    const eventMinute = 300 + ((accounts.length * 61) % 1100);
+    const lastEventAge = cancelAge ?? activationAge ?? age;
     accounts.push({
+      eventMinute,
       id,
       name,
       email: `${id}@example.com`,
@@ -79,8 +84,12 @@ function createAccounts(): Account[] {
       activated: activationAge === null ? null : daysAgo(activationAge),
       canceled: cancelAge === null ? null : daysAgo(cancelAge),
       mrr: status === "Active" ? PRICES[plan] : 0,
-      lastActiveMinutesAgo: minutes,
+      lastActiveMinutesAgo: Math.min(
+        minutes,
+        lastEventAge * 1440 + eventMinute,
+      ),
       usage: usage / 100,
+      seats: activeUsers,
       activeUsers: status === "Canceled" ? 0 : activeUsers,
     });
   }
@@ -163,9 +172,60 @@ function createAccounts(): Account[] {
 export const CUSTOMERS = createAccounts();
 export const TOTAL_CUSTOMERS = CUSTOMERS.length;
 
-export const PLAN_COUNTS = { Basic: 0, Pro: 0, Business: 0 };
-export const STATUS_COUNTS = { Active: 0, Trial: 0, Canceled: 0 };
-for (const account of CUSTOMERS) {
-  PLAN_COUNTS[account.plan]++;
-  STATUS_COUNTS[account.status]++;
+export function breakdown(customers: readonly Customer[]) {
+  const plans = { Basic: 0, Pro: 0, Business: 0 };
+  const statuses = { Active: 0, Trial: 0, Canceled: 0 };
+  for (const customer of customers) {
+    plans[customer.plan]++;
+    statuses[customer.status]++;
+  }
+  return { plans, statuses };
+}
+
+// Keep known activity when looking back. For dates before the recorded last
+// session, simulate earlier sessions on a stable per-account cadence.
+export function customersAt(date: string): readonly Customer[] {
+  if (date === REPORT_END) return CUSTOMERS;
+  const offset = ((end - Date.parse(date)) / day) * 1440;
+  return CUSTOMERS.filter((account) => account.joined <= date).map(
+    (account) => {
+      const canceled = account.canceled && account.canceled <= date;
+      const paid = account.activated && account.activated <= date;
+      const status = canceled ? "Canceled" : paid ? "Active" : "Trial";
+      const ageInMinutes =
+        (Date.parse(date) - Date.parse(account.joined)) / 60000;
+      const index = account.seats + account.id.length;
+      const cadence = (index % 9 === 0 ? 21 : 1 + (index % 7)) * 1440;
+      const elapsed = account.lastActiveMinutesAgo - offset;
+      const lastEventDate = canceled
+        ? account.canceled!
+        : paid
+          ? account.activated!
+          : account.joined;
+      const lastEvent =
+        (Date.parse(date) - Date.parse(lastEventDate)) / 60000 +
+        account.eventMinute;
+      const lastActiveMinutesAgo = Math.min(
+        lastEvent,
+        elapsed >= 0
+          ? elapsed
+          : Math.min(((elapsed % cadence) + cadence) % cadence),
+      );
+      return {
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        joined: account.joined,
+        plan: account.plan,
+        channel: account.channel,
+        status,
+        lastActiveMinutesAgo,
+        activeUsers: canceled ? 0 : account.seats,
+        mrr: status === "Active" ? PRICES[account.plan] : 0,
+        usage: canceled
+          ? 0
+          : Math.min(account.usage || 0.4, (ageInMinutes / 1440 + 1) / 14),
+      };
+    },
+  );
 }

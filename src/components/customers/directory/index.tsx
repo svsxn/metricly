@@ -8,18 +8,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/card";
-import { CUSTOMERS } from "@/data/customers";
-import { directoryPage, defaultFilters } from "@/lib/directory";
+import type { Customer } from "@/types/customers";
+import { directoryPage, type Filters } from "@/lib/directory";
 import { formatNumber } from "@/lib/format";
 import CustomersTable from "../customers-table";
 import Toolbar from "../toolbar";
 import Pagination from "./pagination";
 
-export default function Directory() {
-  const [filters, setFilters] = useState(defaultFilters);
+export default function Directory({
+  accounts,
+  filters,
+  setFilters,
+}: {
+  accounts: readonly Customer[];
+  filters: Filters;
+  setFilters: (filters: Filters) => void;
+}) {
   const [requestedPage, setPage] = useState(1);
   const { rows, page, pageCount, start, end, total } = directoryPage(
-    CUSTOMERS,
+    accounts,
     filters,
     requestedPage,
   );
