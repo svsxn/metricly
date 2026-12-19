@@ -1,5 +1,6 @@
 export type Activity = {
   id: string;
+  customerId: string;
   type: "user" | "subscription" | "payment" | "plan" | "trial";
   description: string;
   minutesAgo: number;

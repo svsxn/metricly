@@ -17,9 +17,17 @@ Both pages use local fixtures. They run without a Supabase account or environmen
 
 ## What works today
 
-Overview displays summary metrics, monthly charts, acquisition channels, activity and recent customers. Customers displays a six-row sample of a larger directory. Both views use the same customer records.
+Overview and Customers use a fixed demo snapshot at the close of November 30, 2026. Narrow displays keep the customer name, plan, status and monthly recurring revenue visible. Select a row or press Enter on its details button for the full record.
 
-The date picker and menus open, but they do not change the dataset. Search, pagination, editing, exports, the remaining sidebar destinations and two customer summary cards are unfinished. The comparison percentages and sparklines still use shared sample values.
+The dashboard shows the latest reporting month and a trailing year of trends. The date picker and chart period menus currently change their own selection only. Exports, editing and the remaining sidebar destinations are unfinished.
+
+## How the sample data works
+
+- The directory contains 2,486 fictional accounts. The generator uses a repeatable sequence and reserved example.com email addresses. Reloading the page gives the same records.
+- Monthly revenue is the sum of active subscriptions at month end. Trial and canceled accounts contribute zero. Customers include all three statuses. An account is at risk after at least 14 days of inactivity on an active plan.
+- Active users are people across those accounts, grouped by the account's acquisition channel. Visits, historical user totals and historical inactivity counts are simulated separately.
+- Conversion divides new paid subscriptions by visits. Churn divides cancellations from the opening subscriber base by its size. Card changes are relative to the preceding month.
+- `src/data/catalog.ts` defines the reporting date, plan prices and risk rule. `src/data/customers.ts` creates the directory. `src/data/overview.ts` reconstructs monthly totals from lifecycle dates and supplies both activity feeds. `src/data/stats.ts` builds comparisons and sparklines.
 
 ## Where to make changes
 

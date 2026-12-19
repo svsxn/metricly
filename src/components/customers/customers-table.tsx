@@ -19,6 +19,7 @@ import {
   getInitials,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CHANNEL_NAMES, isAtRisk } from "@/data/catalog";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
 
@@ -68,7 +69,10 @@ function Identity({ name, email, plan, status }: Customer) {
           <div className={styles.summary}>
             {plan}{" "}
             <span className={cn(styles.inlineStatus, statusText[status])}>
-              <span aria-hidden="true" className="mr-1.5 ml-0.5 text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="mr-1.5 ml-0.5 text-muted-foreground"
+              >
                 ·
               </span>
               {status}
@@ -83,7 +87,7 @@ function Identity({ name, email, plan, status }: Customer) {
 function Usage({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-2 text-[13px] tabular-nums">
-      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 w-16 min-w-0 overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-primary"
           style={{ width: `${value * 100}%` }}
@@ -97,9 +101,14 @@ function Usage({ value }: { value: number }) {
 function Details({ customer }: { customer: Customer }) {
   return (
     <div className="rounded-md border bg-background/50 px-3 py-3 text-[13px] whitespace-normal">
-      <p className="wrap-anywhere font-medium">{customer.name}</p>
+      <p className="wrap-anywhere font-medium">
+        {customer.name}
+        {isAtRisk(customer) && (
+          <span className="ml-2 text-xs text-amber-500">At risk</span>
+        )}
+      </p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
-      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+      <dl className="mt-3 grid grid-cols-2 gap-3 @min-[25rem]/customers:grid-cols-3 @min-[42rem]/customers:grid-cols-5">
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Joined</dt>
           <dd>{formatDate(customer.joined)}</dd>
@@ -109,6 +118,14 @@ function Details({ customer }: { customer: Customer }) {
           <dd>{formatTimeAgo(customer.lastActiveMinutesAgo)}</dd>
         </div>
         <div>
+          <dt className="mb-1 text-xs text-muted-foreground">Active users</dt>
+          <dd>{customer.activeUsers}</dd>
+        </div>
+        <div>
+          <dt className="mb-1 text-xs text-muted-foreground">Channel</dt>
+          <dd>{CHANNEL_NAMES[customer.channel]}</dd>
+        </div>
+        <div className="col-span-full @min-[25rem]/customers:col-span-1">
           <dt className="mb-1 text-xs text-muted-foreground">Usage</dt>
           <dd>
             <Usage value={customer.usage} />

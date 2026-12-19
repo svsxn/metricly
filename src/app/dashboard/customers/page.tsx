@@ -5,12 +5,9 @@ import RecentEvents from "@/components/customers/recent-events";
 import Toolbar from "@/components/customers/toolbar";
 import Header from "@/components/header";
 import Stats from "@/components/stats";
-import {
-  CUSTOMER_EVENTS,
-  CUSTOMERS,
-  PAGE_SIZE,
-  TOTAL_CUSTOMERS,
-} from "@/data/customers";
+import { CUSTOMERS, TOTAL_CUSTOMERS } from "@/data/customers";
+import { PAGE_SIZE } from "@/data/catalog";
+import { CUSTOMER_EVENTS } from "@/data/overview";
 import { CUSTOMER_METRICS } from "@/data/stats";
 
 export const metadata = { title: "Customers" };

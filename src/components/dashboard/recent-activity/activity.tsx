@@ -38,7 +38,7 @@ const activityMap: Record<Activity["type"], ActivityConfig> = {
   },
   trial: {
     Icon: Clock4Icon,
-    title: "Trial ending soon",
+    title: "Trial started",
     classes: "bg-accent-rose",
   },
 };

@@ -1,9 +1,16 @@
-import { Card, CardTitle } from "@/components/card";
+import { PLAN_COUNTS } from "@/data/customers";
+import Breakdown from "../breakdown";
 
 export default function PlanDistribution() {
   return (
-    <Card>
-      <CardTitle>Plan Distribution</CardTitle>
-    </Card>
+    <Breakdown
+      title="Plan Distribution"
+      counts={PLAN_COUNTS}
+      colors={{
+        Basic: "bg-slate-400",
+        Pro: "bg-accent-blue",
+        Business: "bg-accent-violet",
+      }}
+    />
   );
 }

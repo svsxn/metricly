@@ -24,7 +24,7 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
     <ChartContainer
       config={chartConfig}
       aria-hidden="true"
-      className="col-start-2 row-start-1 h-6 w-full min-w-0 max-w-32 justify-self-end aspect-auto @min-[12rem]/metric:row-end-3 @min-[12rem]/metric:h-9 @min-[19rem]/metric:col-start-3 @min-[19rem]/metric:row-end-2"
+      className="col-start-2 row-start-1 h-6 w-full min-w-0 max-w-32 overflow-clip justify-self-end aspect-auto @min-[12rem]/metric:row-end-3 @min-[12rem]/metric:h-9 @min-[19rem]/metric:col-start-3 @min-[19rem]/metric:row-end-2"
     >
       <AreaChart
         accessibilityLayer={false}

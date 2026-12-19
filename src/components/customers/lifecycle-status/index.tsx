@@ -1,9 +1,16 @@
-import { Card, CardTitle } from "@/components/card";
+import { STATUS_COUNTS } from "@/data/customers";
+import Breakdown from "../breakdown";
 
 export default function LifecycleStatus() {
   return (
-    <Card>
-      <CardTitle>Lifecycle Status</CardTitle>
-    </Card>
+    <Breakdown
+      title="Lifecycle Status"
+      counts={STATUS_COUNTS}
+      colors={{
+        Active: "bg-accent-teal",
+        Trial: "bg-accent-amber",
+        Canceled: "bg-accent-rose",
+      }}
+    />
   );
 }

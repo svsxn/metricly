@@ -1,3 +1,5 @@
+import type { Channel, Activity } from "./analytics";
+
 export type Customer = {
   id: string;
   name: string;
@@ -8,11 +10,15 @@ export type Customer = {
   joined: string;
   usage: number;
   lastActiveMinutesAgo: number;
+  activeUsers: number;
+  channel: Channel["id"];
 };
 
 export type CustomerEvent = {
   id: string;
   customer: string;
+  customerId: string;
+  type: Activity["type"];
   description: string;
   minutesAgo: number;
 };

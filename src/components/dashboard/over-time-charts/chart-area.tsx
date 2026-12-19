@@ -36,7 +36,7 @@ export default function ChartArea({ data, series }: Props) {
       </div>
       <ChartContainer
         config={chartConfig}
-        className="aspect-auto h-44 w-full min-w-0 sm:h-48"
+        className="aspect-auto h-44 w-full min-w-0 overflow-clip sm:h-48"
       >
         <AreaChart
           accessibilityLayer

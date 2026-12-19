@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { addDays, format } from "date-fns";
+import { format, parseISO, startOfMonth } from "date-fns";
+import { REPORT_END } from "@/data/catalog";
 import { CalendarIcon } from "lucide-react";
 import { type DateRange } from "react-day-picker";
 
@@ -28,8 +29,8 @@ export default function DatePicker() {
     () => false,
   );
   const [date, setDate] = React.useState<DateRange | undefined>({
-    from: new Date(new Date().getFullYear(), 0, 20),
-    to: addDays(new Date(new Date().getFullYear(), 0, 20), 20),
+    from: startOfMonth(parseISO(REPORT_END)),
+    to: parseISO(REPORT_END),
   });
 
   return (

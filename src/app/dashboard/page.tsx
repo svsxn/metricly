@@ -4,7 +4,8 @@ import RecentActivity from "@/components/dashboard/recent-activity";
 import RecentCustomers from "@/components/dashboard/recent-customers";
 import Header from "@/components/header";
 import Stats from "@/components/stats";
-import { CUSTOMERS, PAGE_SIZE } from "@/data/customers";
+import { PAGE_SIZE } from "@/data/catalog";
+import { CUSTOMERS } from "@/data/customers";
 import {
   ACTIVE_USERS,
   ACTIVITIES,
