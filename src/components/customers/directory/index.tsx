@@ -1,21 +1,35 @@
+import { ChevronLeftIcon, ChevronRightIcon, ColumnsIcon } from "lucide-react";
 import {
   Card,
   CardAction,
+  CardActionLabel,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/card";
-import CustomersTable from "./customers-table";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowRightIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ColumnsIcon,
-} from "lucide-react";
+import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { Customer } from "@/types/customers";
+import CustomersTable from "../customers-table";
 
-export default function Directory() {
+type Props = {
+  customers: readonly Customer[];
+  total: number;
+  pageSize: number;
+};
+
+const pageClass =
+  "flex items-center justify-center h-7 w-9 border rounded-sm text-sm";
+
+export default function Directory({ customers, total, pageSize }: Props) {
+  const pageCount = Math.ceil(total / pageSize);
+  const firstPages = Array.from(
+    { length: Math.min(pageCount, 3) },
+    (_, i) => i + 1,
+  );
+
   return (
     <Card className="col-span-12">
       <CardHeader>
@@ -25,46 +39,46 @@ export default function Directory() {
             <ColumnsIcon />
             Columns
           </Button>
-          <button className="group flex gap-2 hover:cursor-pointer w-fit">
-            <span className="text-primary text-xs">View archived</span>
-            <ArrowRightIcon
-              color="var(--primary)"
-              size={16}
-              className="opacity-0 w-0 scale-0 -translate-x-2 transition-all duration-300 ease-in-out group-hover:opacity-100 group-hover:w-4 group-hover:scale-100 group-hover:translate-x-0"
-            />
+          <button type="button">
+            <CardActionLabel revealArrow>View archived</CardActionLabel>
           </button>
         </CardAction>
       </CardHeader>
       <CardContent>
-        <CustomersTable />
+        <CustomersTable variant="directory" customers={customers} />
       </CardContent>
       <CardFooter className="justify-between">
         <p className="text-muted-foreground text-[13px]">
-          Showing 1 to 6 of 2,486 customers
+          Showing {customers.length ? 1 : 0} to {customers.length} of{" "}
+          {formatNumber(total)} customers
         </p>
-        <div className="flex gap-2">
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm">
-            <ChevronLeftIcon className="size-4 text-muted-foreground/60" />
+        {pageCount > 1 && (
+          <div className="flex gap-2">
+            <div className={pageClass}>
+              <ChevronLeftIcon className="size-4 text-muted-foreground/60" />
+            </div>
+            {firstPages.map((page) => (
+              <div
+                key={page}
+                className={cn(
+                  pageClass,
+                  page === 1 && "border-primary/60 bg-primary/30",
+                )}
+              >
+                {page}
+              </div>
+            ))}
+            {pageCount > 4 && (
+              <div className={cn(pageClass, "text-muted-foreground/60")}>
+                ...
+              </div>
+            )}
+            {pageCount > 3 && <div className={pageClass}>{pageCount}</div>}
+            <div className={pageClass}>
+              <ChevronRightIcon className="size-4" />
+            </div>
           </div>
-          <div className="flex items-center justify-center h-7 w-9 border border-primary/60 bg-primary/30 rounded-sm text-sm">
-            1
-          </div>
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm text-sm">
-            2
-          </div>
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm text-sm">
-            3
-          </div>
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm text-muted-foreground/60">
-            ...
-          </div>
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm text-sm">
-            415
-          </div>
-          <div className="flex items-center justify-center h-7 w-9 border rounded-sm">
-            <ChevronRightIcon className="size-4" />
-          </div>
-        </div>
+        )}
       </CardFooter>
     </Card>
   );

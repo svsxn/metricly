@@ -1,15 +1,21 @@
-import { NavItem } from "@/types/general";
 import {
   ChartNoAxesColumnIcon,
   CreditCardIcon,
   FileTextIcon,
   HomeIcon,
+  type LucideIcon,
   PlugIcon,
   SettingsIcon,
   Users2Icon,
 } from "lucide-react";
 
-export const NAV_ITEMS: NavItem[] = [
+export type NavItem = {
+  Icon: LucideIcon;
+  name: string;
+  href: string;
+};
+
+export const primaryLinks: NavItem[] = [
   {
     Icon: HomeIcon,
     name: "Overview",
@@ -32,7 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export const NAV_ITEMS_2: NavItem[] = [
+export const accountLinks: NavItem[] = [
   {
     Icon: SettingsIcon,
     name: "Settings",

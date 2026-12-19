@@ -1,29 +1,28 @@
-import { ACTIVITIES } from "@/data/activities";
-import Activity from "./activity";
-import { ArrowRightIcon } from "lucide-react";
-import { Card, CardContent, CardFooter, CardTitle } from "@/components/card";
+import {
+  Card,
+  CardActionLabel,
+  CardContent,
+  CardFooter,
+  CardTitle,
+} from "@/components/card";
+import type { Activity } from "@/types/analytics";
+import ActivityRow from "./activity";
 
-export default function RecentActivity() {
+export default function RecentActivity({
+  activities,
+}: {
+  activities: readonly Activity[];
+}) {
   return (
     <Card className="col-span-4 sm:col-span-2">
       <CardTitle>Recent Activity</CardTitle>
       <CardContent className="flex flex-col">
-        {ACTIVITIES.map((activity, index) => (
-          <Activity
-            key={index}
-            type={activity.type}
-            description={activity.description}
-            time={activity.time}
-          />
+        {activities.map((activity) => (
+          <ActivityRow key={activity.id} {...activity} />
         ))}
       </CardContent>
-      <CardFooter className="group gap-2 hover:cursor-pointer">
-        <span className="text-primary text-xs">View all activity</span>
-        <ArrowRightIcon
-          color="var(--primary)"
-          size={16}
-          className="group-hover:translate-x-1 transition-transform"
-        />
+      <CardFooter>
+        <CardActionLabel>View all activity</CardActionLabel>
       </CardFooter>
     </Card>
   );

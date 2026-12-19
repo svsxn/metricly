@@ -1,57 +1,24 @@
-import { Stat } from "@/types/general";
-import {
-  CircleDollarSignIcon,
-  Clock4Icon,
-  ShieldCheckIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
-  TriangleAlertIcon,
-  UsersIcon,
-} from "lucide-react";
+import type { Metric } from "@/types/analytics";
+import { TOTAL_CUSTOMERS } from "./customers";
+import { ACTIVE_USERS, MONTHLY_REVENUE } from "./overview";
 
-export const STATS = {
-  dashboard: [
-    {
-      Icon: CircleDollarSignIcon,
-      label: "Monthly Revenue",
-      amount: "$24,820",
-    },
-    {
-      Icon: UsersIcon,
-      label: "Active Users",
-      amount: "8,492",
-    },
-    {
-      Icon: TrendingUpIcon,
-      label: "Conversion Rate",
-      amount: "6.84%",
-    },
-    {
-      Icon: TrendingDownIcon,
-      label: "Churn Rate",
-      amount: "2.3%",
-    },
-  ],
-  customers: [
-    {
-      Icon: UsersIcon,
-      label: "Total Customers",
-      amount: "2,486",
-    },
-    {
-      Icon: ShieldCheckIcon,
-      label: "Active Subscriptions",
-      amount: "1,924",
-    },
-    {
-      Icon: Clock4Icon,
-      label: "Trial Customers",
-      amount: "312",
-    },
-    {
-      Icon: TriangleAlertIcon,
-      label: "At Risk",
-      amount: "86",
-    },
-  ],
-} satisfies Record<string, Stat[]>;
+// Shared sample comparison until each metric has its own historical data.
+const sampleComparison = {
+  change: 0.184,
+  comparison: "Apr 1 - Apr 30",
+  trend: [12, 14, 13, 17, 15, 21, 19, 24].map((value) => ({ value })),
+};
+
+export const OVERVIEW_METRICS: Metric[] = [
+  { id: "revenue", value: MONTHLY_REVENUE, ...sampleComparison },
+  { id: "users", value: ACTIVE_USERS, ...sampleComparison },
+  { id: "conversion", value: 0.0684, ...sampleComparison },
+  { id: "churn", value: 0.023, ...sampleComparison },
+];
+
+export const CUSTOMER_METRICS: Metric[] = [
+  { id: "customers", value: TOTAL_CUSTOMERS, ...sampleComparison },
+  { id: "subscriptions", value: 1924, ...sampleComparison },
+  { id: "trials", value: 312, ...sampleComparison },
+  { id: "atRisk", value: 86, ...sampleComparison },
+];

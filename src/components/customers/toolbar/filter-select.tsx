@@ -6,26 +6,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { SelectOption } from "@/types/general";
+import type { SelectOption } from "./options";
 
-type Props = {
+type Props<T extends string> = {
   label: string;
-  placeholder: string;
-  defaultValue: string;
-  options: SelectOption[];
+  defaultValue: NoInfer<T>;
+  options: readonly SelectOption<T>[];
   className?: string;
 };
 
-export default function FilterSelect({
+export default function FilterSelect<T extends string>({
   label,
-  placeholder,
   defaultValue,
   options,
   className,
-}: Props) {
+}: Props<T>) {
   return (
     <Select defaultValue={defaultValue}>
       <SelectTrigger
+        aria-label={label}
         className={cn(
           "w-45 shrink-0 border-border bg-card! rounded-sm [&_span>svg]:hidden",
           className,
@@ -33,7 +32,7 @@ export default function FilterSelect({
       >
         <div className="flex gap-2">
           <span className="text-muted-foreground">{label}:</span>
-          <SelectValue placeholder={placeholder} />
+          <SelectValue />
         </div>
       </SelectTrigger>
       <SelectContent

@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type Props = {
   name: string;
@@ -11,7 +11,7 @@ type Props = {
   children: ReactNode;
 };
 
-export default function NavItem({ name, href, children }: Props) {
+export default function NavLink({ name, href, children }: Props) {
   const pathname = usePathname();
 
   const isActive =

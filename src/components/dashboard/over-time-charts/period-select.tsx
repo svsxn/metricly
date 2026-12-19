@@ -7,10 +7,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export default function PeriodSelect() {
+export default function PeriodSelect({ label }: { label: string }) {
   return (
     <Select defaultValue="monthly">
-      <SelectTrigger className="w-24 rounded-sm border-border bg-card! text-xs">
+      <SelectTrigger
+        aria-label={`${label} period`}
+        className="w-24 rounded-sm border-border bg-card! text-xs"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent
@@ -18,18 +21,15 @@ export default function PeriodSelect() {
         className="min-w-0 w-(--radix-select-trigger-width) rounded-sm"
       >
         <SelectGroup className="space-y-1">
-          <SelectItem
-            value="monthly"
-            className="rounded-sm pr-2 text-xs data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground [&>span:first-child]:hidden"
-          >
-            Monthly
-          </SelectItem>
-          <SelectItem
-            value="yearly"
-            className="rounded-sm pr-2 text-xs data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground [&>span:first-child]:hidden"
-          >
-            Yearly
-          </SelectItem>
+          {["Monthly", "Yearly"].map((period) => (
+            <SelectItem
+              key={period}
+              value={period.toLowerCase()}
+              className="rounded-sm pr-2 text-xs data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground [&>span:first-child]:hidden"
+            >
+              {period}
+            </SelectItem>
+          ))}
         </SelectGroup>
       </SelectContent>
     </Select>

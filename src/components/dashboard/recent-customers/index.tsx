@@ -5,11 +5,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/card";
-import CustomersTable from "./customers-table";
+import CustomersTable from "@/components/customers/customers-table";
+import type { Customer } from "@/types/customers";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
-export default function RecentCustomers() {
+export default function RecentCustomers({
+  customers,
+}: {
+  customers: readonly Customer[];
+}) {
   return (
     <Card className="col-span-4">
       <CardHeader>
@@ -21,7 +26,7 @@ export default function RecentCustomers() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <CustomersTable />
+        <CustomersTable variant="recent" customers={customers} />
       </CardContent>
     </Card>
   );

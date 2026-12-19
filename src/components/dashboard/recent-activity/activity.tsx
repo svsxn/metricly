@@ -1,10 +1,11 @@
-import { Activity as Props } from "@/types/general";
+import type { Activity } from "@/types/analytics";
+import { formatTimeAgo } from "@/lib/format";
 import {
   BadgeCheckIcon,
   Clock4Icon,
   CreditCardIcon,
   DollarSignIcon,
-  LucideIcon,
+  type LucideIcon,
   UserIcon,
 } from "lucide-react";
 
@@ -14,10 +15,10 @@ type ActivityConfig = {
   classes: string;
 };
 
-const activityMap: Record<Props["type"], ActivityConfig> = {
+const activityMap: Record<Activity["type"], ActivityConfig> = {
   user: {
     Icon: UserIcon,
-    title: "New user singed up",
+    title: "New user signed up",
     classes: "bg-accent-violet",
   },
   subscription: {
@@ -42,21 +43,27 @@ const activityMap: Record<Props["type"], ActivityConfig> = {
   },
 };
 
-export default function Activity({ type, description, time }: Props) {
-  const Icon = activityMap[type].Icon;
+export default function ActivityRow({
+  type,
+  description,
+  minutesAgo,
+}: Activity) {
+  const { Icon, title, classes } = activityMap[type];
 
   return (
-    <div className="flex items-center justify-between hover:bg-muted/50 transition-all rounded-md p-1 hover:px-2 hover:cursor-pointer">
+    <div className="flex items-center justify-between hover:bg-muted/50 transition-all rounded-md p-1 hover:px-2">
       <div className="flex gap-2 items-center">
-        <div className={`p-1.5 rounded-full ${activityMap[type].classes}`}>
+        <div className={`p-1.5 rounded-full ${classes}`}>
           <Icon size={20} />
         </div>
         <div className="leading-tight">
-          <span className="text-sm">{activityMap[type].title}</span>
+          <span className="text-sm">{title}</span>
           <p className="text-muted-foreground text-[13px]">{description}</p>
         </div>
       </div>
-      <span className="text-muted-foreground text-xs">{time} ago</span>
+      <span className="text-muted-foreground text-xs">
+        {formatTimeAgo(minutesAgo)}
+      </span>
     </div>
   );
 }

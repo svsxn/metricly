@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Metricly
 
-## Getting Started
+Metricly is a SaaS analytics demo built with the Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui and Recharts.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 24 and pnpm 12.29.0, the versions used for development and tests.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [Overview](http://localhost:3000/dashboard) or [Customers](http://localhost:3000/dashboard/customers). The root URL redirects to Overview. Saving a component refreshes the development preview.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Both pages use local fixtures. They run without a Supabase account or environment variables. The Supabase client helpers are available for future integration.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What works today
 
-## Learn More
+Overview displays summary metrics, monthly charts, acquisition channels, activity and recent customers. Customers displays a six-row sample of a larger directory. Both views use the same customer records.
 
-To learn more about Next.js, take a look at the following resources:
+The date picker and menus open, but they do not change the dataset. Search, pagination, editing, exports, the remaining sidebar destinations and two customer summary cards are unfinished. The comparison percentages and sparklines still use shared sample values.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where to make changes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/app/dashboard` owns the dashboard layout and passes data to each page's components.
+- `src/data` holds sample records and totals. Amounts are in US dollars, ratios are fractions, calendar dates use YYYY-MM-DD, and elapsed times are in minutes.
+- `src/types` describes customers and analytics. Icon and color mappings live with their components.
+- `src/components/customers/customers-table.tsx` defines both the recent and directory table columns.
+- `src/lib/format.ts` formats values for cards, tables and charts.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+pnpm test
+pnpm run lint
+pnpm run typecheck
+pnpm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests use Node's built-in test runner. The production build fetches Inter through `next/font/google`. Run `pnpm start` after a successful build to preview production locally.

@@ -1,12 +1,12 @@
 import { DownloadIcon, SearchIcon } from "lucide-react";
-import { Card } from "../../card";
+import { Card } from "@/components/card";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "../../ui/input-group";
+} from "@/components/ui/input-group";
 import FilterSelect from "./filter-select";
-import { SELECT_OPTIONS } from "@/data/select-options";
+import { SELECT_OPTIONS } from "./options";
 import { Button } from "@/components/ui/button";
 
 export default function Toolbar() {
@@ -15,6 +15,7 @@ export default function Toolbar() {
       <div className="flex gap-3">
         <InputGroup className="w-68 rounded-sm border-border bg-card!">
           <InputGroupInput
+            aria-label="Search customers"
             placeholder="Search customers..."
             className="placeholder:text-muted-foreground/50"
           />
@@ -24,20 +25,17 @@ export default function Toolbar() {
         </InputGroup>
         <FilterSelect
           label="Plan"
-          placeholder="All plans"
           defaultValue="all"
           options={SELECT_OPTIONS.plan}
         />
         <FilterSelect
           label="Status"
-          placeholder="All statuses"
           defaultValue="all"
           options={SELECT_OPTIONS.status}
           className="w-54"
         />
         <FilterSelect
           label="Sort"
-          placeholder="Newest"
           defaultValue="newest"
           options={SELECT_OPTIONS.sort}
           className="w-43"

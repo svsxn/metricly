@@ -1,24 +1,43 @@
-import { Card, CardContent, CardFooter, CardTitle } from "@/components/card";
-import { ArrowRightIcon } from "lucide-react";
-import Event from "./event";
+import { CircleChevronUpIcon } from "lucide-react";
+import {
+  Card,
+  CardActionLabel,
+  CardContent,
+  CardFooter,
+  CardTitle,
+} from "@/components/card";
+import { formatTimeAgo } from "@/lib/format";
+import type { CustomerEvent } from "@/types/customers";
 
-export default function RecentEvents() {
+export default function RecentEvents({
+  events,
+}: {
+  events: readonly CustomerEvent[];
+}) {
   return (
     <Card className="col-span-4">
       <CardTitle>Recent Customer Events</CardTitle>
       <CardContent className="flex flex-col gap-1">
-        <Event />
-        <Event />
-        <Event />
-        <Event />
+        {events.map(({ id, customer, description, minutesAgo }) => (
+          <div
+            key={id}
+            className="flex items-center justify-between gap-2 p-1 rounded-sm hover:bg-muted/50"
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center size-5.5 bg-primary rounded-sm">
+                <CircleChevronUpIcon size={18} />
+              </div>
+              <p className="text-[13px]">{customer}</p>
+              <p className="text-xs text-muted-foreground">{description}</p>
+            </div>
+            <p className="text-xs text-muted-foreground/50">
+              {formatTimeAgo(minutesAgo)}
+            </p>
+          </div>
+        ))}
       </CardContent>
-      <CardFooter className="group gap-2 hover:cursor-pointer w-fit">
-        <span className="text-primary text-xs">View all events</span>
-        <ArrowRightIcon
-          color="var(--primary)"
-          size={16}
-          className="opacity-0 w-0 scale-0 -translate-x-2 transition-all duration-300 ease-in-out group-hover:opacity-100 group-hover:w-4 group-hover:scale-100 group-hover:translate-x-0"
-        />
+      <CardFooter>
+        <CardActionLabel revealArrow>View all events</CardActionLabel>
       </CardFooter>
     </Card>
   );

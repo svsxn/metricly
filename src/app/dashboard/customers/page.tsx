@@ -5,26 +5,38 @@ import RecentEvents from "@/components/customers/recent-events";
 import Toolbar from "@/components/customers/toolbar";
 import Header from "@/components/header";
 import Stats from "@/components/stats";
-import { STATS } from "@/data/stats";
+import {
+  CUSTOMER_EVENTS,
+  CUSTOMERS,
+  PAGE_SIZE,
+  TOTAL_CUSTOMERS,
+} from "@/data/customers";
+import { CUSTOMER_METRICS } from "@/data/stats";
 
-export default function Page() {
+export const metadata = { title: "Customers" };
+
+export default function CustomersPage() {
   return (
-    <div className="p-6">
+    <>
       <Header
-        title="Customers"
+        title={metadata.title}
         description="Manage customer accounts, subscriptions, and lifecycle status."
       />
       <div className="grid grid-cols-12 gap-4 mt-6">
         <Stats
-          data={STATS.customers}
+          data={CUSTOMER_METRICS}
           itemClassName="col-span-6 xl:col-span-3"
         />
         <Toolbar />
-        <Directory />
+        <Directory
+          customers={CUSTOMERS.slice(0, PAGE_SIZE)}
+          total={TOTAL_CUSTOMERS}
+          pageSize={PAGE_SIZE}
+        />
         <PlanDistribution />
         <LifecycleStatus />
-        <RecentEvents />
+        <RecentEvents events={CUSTOMER_EVENTS} />
       </div>
-    </div>
+    </>
   );
 }

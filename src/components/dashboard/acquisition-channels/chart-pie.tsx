@@ -1,39 +1,23 @@
 "use client";
 
 import {
-  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { ACQUISITION_CHANNELS } from "@/data/acquisition-channels";
 import { Pie, PieChart } from "recharts";
+import { formatNumber } from "@/lib/format";
+import type { Channel } from "@/types/analytics";
 
-const chartData = ACQUISITION_CHANNELS.map((channel) => ({
-  name: channel.name,
-  value: channel.amount,
-  fill: channel.color,
-}));
+export type ChannelChartProps = {
+  channels: (Channel & { fill: string })[];
+  total: number;
+};
 
-const totalUsers = ACQUISITION_CHANNELS.reduce(
-  (sum, channel) => sum + channel.amount,
-  0,
-);
-
-const chartConfig = Object.fromEntries(
-  ACQUISITION_CHANNELS.map((channel) => [
-    channel.name,
-    {
-      label: channel.name,
-      color: channel.color,
-    },
-  ]),
-) satisfies ChartConfig;
-
-export default function ChartPie() {
+export default function ChartPie({ channels, total }: ChannelChartProps) {
   return (
     <ChartContainer
-      config={chartConfig}
+      config={{}}
       className="relative aspect-square w-full max-w-56 min-w-0"
     >
       <PieChart>
@@ -43,8 +27,8 @@ export default function ChartPie() {
           content={<ChartTooltipContent hideLabel />}
         />
         <Pie
-          data={chartData}
-          dataKey="value"
+          data={channels}
+          dataKey="amount"
           nameKey="name"
           innerRadius="75%"
           outerRadius="95%"
@@ -56,9 +40,9 @@ export default function ChartPie() {
         <div className="flex flex-col items-center">
           <span className="text-xs text-muted-foreground">Users</span>
           <span className="text-2xl font-semibold tabular-nums">
-            {totalUsers.toLocaleString("en-US")}
+            {formatNumber(total)}
           </span>
-          <span className="text-xs  text-muted-foreground">Total</span>
+          <span className="text-xs text-muted-foreground">Total</span>
         </div>
       </div>
     </ChartContainer>

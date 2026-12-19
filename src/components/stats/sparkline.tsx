@@ -2,14 +2,11 @@
 
 import { useId } from "react";
 import { Area, AreaChart } from "recharts";
-import { ChartConfig, ChartContainer } from "../ui/chart";
-
-type SparklinePoint = {
-  value: number;
-};
+import type { Metric } from "@/types/analytics";
+import { type ChartConfig, ChartContainer } from "../ui/chart";
 
 type Props = {
-  data: SparklinePoint[];
+  data: Metric["trend"];
   color?: string;
 };
 

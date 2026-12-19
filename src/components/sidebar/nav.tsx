@@ -1,25 +1,25 @@
-import { NAV_ITEMS, NAV_ITEMS_2 } from "@/data/nav-items";
-import NavItem from "./nav-item";
-import { Separator } from "../ui/separator";
+import { Separator } from "@/components/ui/separator";
+import { accountLinks, primaryLinks, type NavItem } from "./navigation";
+import NavLink from "./nav-item";
+
+function NavGroup({ links }: { links: NavItem[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {links.map(({ name, href, Icon }) => (
+        <NavLink key={href} name={name} href={href}>
+          <Icon className="size-5" aria-hidden="true" />
+        </NavLink>
+      ))}
+    </div>
+  );
+}
 
 export default function Nav() {
   return (
-    <nav className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        {NAV_ITEMS.map(({ name, href, Icon }) => (
-          <NavItem key={href} name={name} href={href}>
-            <Icon className="size-5" aria-hidden="true" />
-          </NavItem>
-        ))}
-      </div>
+    <nav aria-label="Dashboard" className="flex flex-col gap-4">
+      <NavGroup links={primaryLinks} />
       <Separator />
-      <div className="flex flex-col gap-2">
-        {NAV_ITEMS_2.map(({ name, href, Icon }) => (
-          <NavItem key={href} name={name} href={href}>
-            <Icon className="size-5" aria-hidden="true" />
-          </NavItem>
-        ))}
-      </div>
+      <NavGroup links={accountLinks} />
     </nav>
   );
 }
