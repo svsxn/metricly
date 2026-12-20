@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CUSTOMERS, breakdown } from "../src/data/customers.ts";
 import { PAGE_SIZE, isAtRisk } from "../src/data/catalog.ts";
-import { defaultFilters, directoryPage } from "../src/lib/directory.ts";
+import {
+  defaultFilters,
+  directoryPage,
+  matchingCustomers,
+} from "../src/lib/directory.ts";
 
 const directory = (filters = {}, page = 1) =>
   directoryPage(CUSTOMERS, { ...defaultFilters, ...filters }, page);
@@ -62,4 +66,24 @@ test("status, risk and plan filters compose before sorting and pagination", () =
   assert.equal(result.total, matches.length);
   assert.deepEqual(result.rows, matches.slice(PAGE_SIZE, 2 * PAGE_SIZE));
   assert.equal(CUSTOMERS[0].id, newest);
+});
+
+test("risk is a flag on active subscriptions and never a separate lifecycle status", () => {
+  const active = matchingCustomers(CUSTOMERS, {
+    ...defaultFilters,
+    status: "Active",
+  });
+  const risk = matchingCustomers(CUSTOMERS, {
+    ...defaultFilters,
+    status: "risk",
+  });
+  assert.ok(risk.length > 0 && risk.length < active.length);
+  assert.deepEqual(risk, active.filter(isAtRisk));
+  assert.ok(
+    risk.every(
+      (account) =>
+        account.status === "Active" &&
+        account.lastActiveMinutesAgo >= 14 * 1440,
+    ),
+  );
 });

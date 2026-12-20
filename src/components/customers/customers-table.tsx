@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useId, useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -23,26 +23,45 @@ import { CHANNEL_NAMES, isAtRisk } from "@/data/catalog";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
 
-type DisplayStatus = Customer["status"] | "At risk";
-
-const statusStyles: Record<DisplayStatus, string> = {
-  "At risk": "bg-orange-500/10 text-orange-800 dark:text-orange-300",
+const statusStyles: Record<Customer["status"], string> = {
   Active: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
   Trial: "bg-amber-500/10 text-amber-800 dark:text-amber-300",
   Canceled: "bg-rose-500/10 text-rose-800 dark:text-rose-300",
 };
 
-function Status({ status }: { status: DisplayStatus }) {
+function Status({
+  customer,
+  inline = false,
+}: {
+  customer: Customer;
+  inline?: boolean;
+}) {
+  const { status } = customer;
   return (
-    <Badge
+    <span
       className={cn(
-        "h-[22px] gap-1.5 rounded-full px-2 font-medium",
-        statusStyles[status],
+        inline ? styles.inlineStatus : "flex flex-col items-start gap-0.5",
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" />
-      {status}
-    </Badge>
+      <Badge
+        className={cn(
+          "gap-1.5 font-medium",
+          statusStyles[status],
+          inline
+            ? "ml-2 h-4 rounded-none border-0 bg-transparent p-0"
+            : "h-[22px] rounded-full px-2",
+        )}
+      >
+        <span className="size-1.5 rounded-full bg-current" />
+        {status}
+      </Badge>
+      {isAtRisk(customer) && (
+        <span className="flex items-center gap-1 text-xs font-medium text-orange-700 dark:text-orange-300">
+          <TriangleAlertIcon className="size-3" aria-hidden="true" />
+          At risk
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -54,12 +73,8 @@ const avatarColors = [
   "bg-amber-500/15 text-amber-800 dark:text-amber-300",
 ];
 
-function Identity({
-  name,
-  email,
-  plan,
-  status,
-}: Pick<Customer, "name" | "email" | "plan"> & { status: DisplayStatus }) {
+function Identity({ customer }: { customer: Customer }) {
+  const { name, email, plan } = customer;
   const initials = getInitials(name);
   const colorIndex = (name.charCodeAt(0) + name.length) % avatarColors.length;
   return (
@@ -84,16 +99,7 @@ function Identity({
           </p>
           <div className={styles.summary}>
             {plan}
-            <span
-              className={cn(
-                styles.inlineStatus,
-                "ml-2 inline-flex items-center gap-1 align-middle bg-transparent!",
-                statusStyles[status],
-              )}
-            >
-              <span className="size-1.5 rounded-full bg-current" />
-              {status}
-            </span>
+            <Status customer={customer} inline />
           </div>
         </div>
       </div>
@@ -122,7 +128,7 @@ function Details({ customer }: { customer: Customer }) {
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
       {isAtRisk(customer) && (
         <p className="mt-2 text-xs text-orange-700 dark:text-orange-300">
-          Active subscription · No activity for at least 14 days
+          No activity for at least 14 days
         </p>
       )}
       <dl className="mt-3 grid grid-cols-2 gap-3 @min-[25rem]/customers:grid-cols-3 @min-[42rem]/customers:grid-cols-5">
@@ -210,20 +216,19 @@ export default function CustomersTable({ customers, variant }: Props) {
             {customers.map((customer) => {
               const { id, plan, mrr, joined, usage, lastActiveMinutesAgo } =
                 customer;
-              const status = isAtRisk(customer) ? "At risk" : customer.status;
               const open = expanded === id;
               const detailsId = `${tableId}-${id}`;
               return (
                 <Fragment key={id}>
                   <TableRow className={cn(styles.row, open && "border-b-0")}>
                     <TableCell>
-                      <Identity {...customer} status={status} />
+                      <Identity customer={customer} />
                     </TableCell>
                     <TableCell className={styles.plan}>
                       <span className="text-[13px]">{plan}</span>
                     </TableCell>
                     <TableCell className={styles.status}>
-                      <Status status={status} />
+                      <Status customer={customer} />
                     </TableCell>
                     <TableCell
                       className={cn(styles.money, "font-medium tabular-nums")}
