@@ -1,4 +1,4 @@
-import { useId, useState, type RefObject } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 import {
   RotateCcwIcon,
@@ -27,6 +27,7 @@ export default function Toolbar({
 }) {
   const [expanded, setExpanded] = useState(false);
   const controlsId = useId();
+  const filtersRef = useRef<HTMLButtonElement>(null);
   const active = (["plan", "status", "sort"] as const).flatMap((key) => {
     if (filters[key] === defaultFilters[key]) return [];
     const option = SELECT_OPTIONS[key].find(
@@ -59,6 +60,7 @@ export default function Toolbar({
           </InputGroupAddon>
         </InputGroup>
         <Button
+          ref={filtersRef}
           variant="outline"
           aria-label="Filters"
           aria-expanded={expanded}
@@ -99,7 +101,10 @@ export default function Toolbar({
           />
           <Button
             disabled={!filtered}
-            onClick={() => onChange(defaultFilters)}
+            onClick={(event) => {
+              if (event.detail === 0) searchRef.current?.focus();
+              onChange(defaultFilters);
+            }}
             aria-label="Reset filters"
             variant="outline"
             className="min-h-10 gap-2 rounded-lg bg-transparent! px-3 text-[13px] hover:bg-muted! lg:min-h-9"
@@ -121,9 +126,16 @@ export default function Toolbar({
               size="sm"
               className="h-8 gap-1.5 rounded-full text-xs"
               aria-label={`Remove ${label} filter`}
-              onClick={() =>
-                onChange({ ...filters, [key]: defaultFilters[key] })
-              }
+              onClick={({ currentTarget }) => {
+                // Move focus before React unmounts the selected chip.
+                const neighbor = currentTarget.nextElementSibling ??
+                  currentTarget.previousElementSibling;
+                const target = neighbor instanceof HTMLButtonElement
+                  ? neighbor
+                  : filtersRef.current;
+                target?.focus({ preventScroll: true });
+                onChange({ ...filters, [key]: defaultFilters[key] });
+              }}
             >
               {label}
               <XIcon />

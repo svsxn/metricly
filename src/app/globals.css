@@ -135,9 +135,15 @@
 }
 
 /* Keep keyboard focus visible even on controls with a custom outline reset. */
-:where(a, button, [role="combobox"], .recharts-surface):focus-visible {
+:where(a, button, [role="combobox"], .recharts-surface):focus-visible,
+.trend-plot:has(.recharts-surface:focus-visible) {
     outline: 2px solid var(--accent-violet);
     outline-offset: 2px;
+}
+
+/* Outline the clipping container above so the ring clears the axis labels. */
+.trend-plot .recharts-surface:focus-visible {
+    outline: none;
 }
 
 /* Recharts mounts the empty SVG before it can measure the plot. */

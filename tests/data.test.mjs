@@ -10,6 +10,7 @@ import { createReport } from "../src/data/overview.ts";
 import {
   DEFAULT_PERIOD,
   previousPeriod,
+  periodSummary,
   presets,
   groupPoints,
   daysIn,
@@ -33,6 +34,16 @@ test("historical usage preserves recorded zeroes on active accounts", () => {
   for (const customer of zeroes) {
     assert.equal(prior.get(customer.id).usage, 0);
   }
+});
+
+test("date picker summaries identify both years only when crossing January", () => {
+  assert.equal(periodSummary(presets["Last 12 months"]), "Dec 1, 2025 – Nov 30, 2026");
+  assert.equal(
+    periodSummary({ from: "2025-12-31", to: "2026-01-01" }),
+    "Dec 31, 2025 – Jan 1, 2026",
+  );
+  assert.equal(periodSummary(DEFAULT_PERIOD), "Nov 1 – 30");
+  assert.equal(periodSummary({ from: REPORT_END, to: REPORT_END }), "Nov 30");
 });
 
 test("report timestamps count backwards from UTC close across years", () => {

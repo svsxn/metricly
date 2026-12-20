@@ -3,7 +3,7 @@
 import * as React from "react";
 import { format, parseISO, subMonths } from "date-fns";
 import { useReport } from "@/components/dashboard/report-provider";
-import { presets, shortPeriod, type Period } from "@/data/periods";
+import { periodSummary, presets, shortPeriod, type Period } from "@/data/periods";
 import { REPORT_END, REPORT_START } from "@/data/catalog";
 import { CalendarIcon } from "lucide-react";
 import { type DateRange } from "react-day-picker";
@@ -131,10 +131,10 @@ export default function DatePicker() {
         <div className="flex shrink-0 items-center justify-between gap-2 border-t p-3">
           <span
             aria-live="polite"
-            className="max-w-32 text-xs text-muted-foreground md:max-w-none"
+            className="max-w-32 text-xs text-balance text-muted-foreground md:max-w-none"
           >
             {draft?.from && draft.to
-              ? shortPeriod({
+              ? periodSummary({
                   from: format(draft.from, "yyyy-MM-dd"),
                   to: format(draft.to, "yyyy-MM-dd"),
                 })

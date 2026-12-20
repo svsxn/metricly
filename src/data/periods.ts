@@ -53,6 +53,14 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: "UTC",
 });
+export function periodSummary(range: Period) {
+  const { from, to } = range;
+  if (from.slice(0, 4) === to.slice(0, 4)) return shortPeriod(range);
+  const endpoint = (date: string) =>
+    `${shortDate.format(new Date(date))}, ${date.slice(0, 4)}`;
+  return `${endpoint(from)} – ${endpoint(to)}`;
+}
+
 export function shortPeriod({ from, to }: Period) {
   const first = shortDate.format(new Date(from));
   if (from === to) return first;
