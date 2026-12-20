@@ -1,64 +1,51 @@
 "use client";
 
 import {
-  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { ACQUISITION_CHANNELS } from "@/data/acquisition-channels";
 import { Pie, PieChart } from "recharts";
+import { formatNumber } from "@/lib/format";
+import type { Channel } from "@/types/analytics";
 
-const chartData = ACQUISITION_CHANNELS.map((channel) => ({
-  name: channel.name,
-  value: channel.amount,
-  fill: channel.color,
-}));
+export type ChannelChartProps = {
+  channels: (Channel & { fill: string })[];
+  total: number;
+};
 
-const totalUsers = ACQUISITION_CHANNELS.reduce(
-  (sum, channel) => sum + channel.amount,
-  0,
-);
-
-const chartConfig = Object.fromEntries(
-  ACQUISITION_CHANNELS.map((channel) => [
-    channel.name,
-    {
-      label: channel.name,
-      color: channel.color,
-    },
-  ]),
-) satisfies ChartConfig;
-
-export default function ChartPie() {
+export default function ChartPie({ channels, total }: ChannelChartProps) {
   return (
     <ChartContainer
-      config={chartConfig}
-      className="relative aspect-square w-full max-w-56 min-w-0"
+      config={{}}
+      className="relative aspect-square w-full max-w-48 min-w-0 shrink-0 @min-[26rem]/channels:w-2/5 @min-[32rem]/channels:max-w-56"
     >
-      <PieChart>
+      <PieChart aria-label="Users by acquisition channel">
         <ChartTooltip
           cursor={false}
           wrapperStyle={{ zIndex: 50 }}
           content={<ChartTooltipContent hideLabel />}
         />
         <Pie
-          data={chartData}
-          dataKey="value"
+          isAnimationActive={false}
+          data={channels}
+          dataKey="amount"
           nameKey="name"
-          innerRadius="75%"
+          innerRadius="74%"
+          startAngle={90}
+          endAngle={-270}
           outerRadius="95%"
-          cornerRadius={5}
-          paddingAngle={4}
+          cornerRadius={4}
+          paddingAngle={3}
+          stroke="none"
         />
       </PieChart>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="flex flex-col items-center">
-          <span className="text-xs text-muted-foreground">Users</span>
-          <span className="text-2xl font-semibold tabular-nums">
-            {totalUsers.toLocaleString("en-US")}
+          <span className="text-2xl font-semibold tracking-tight tabular-nums @min-[32rem]/channels:text-[28px]">
+            {formatNumber(total)}
           </span>
-          <span className="text-xs  text-muted-foreground">Total</span>
+          <span className="text-xs text-muted-foreground">Active users</span>
         </div>
       </div>
     </ChartContainer>

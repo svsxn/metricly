@@ -1,3 +1,6 @@
+"use client";
+import { useState } from "react";
+import { defaultInterval, groupPoints, type Period } from "@/data/periods";
 import {
   Card,
   CardAction,
@@ -5,26 +8,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/card";
+import type { DataPoint, Series } from "@/types/analytics";
 import PeriodSelect from "./period-select";
 import ChartArea from "./chart-area";
 
 type Props = {
-  title: string;
-  color: string;
-  seriesLabel: string;
+  series: Series;
+  range: Period;
+  data: DataPoint[];
 };
 
-export default function OverTime({ title, color, seriesLabel }: Props) {
+export default function OverTime({ series, data, range }: Props) {
+  const [interval, setInterval] = useState(() => defaultInterval(range));
+  const title =
+    series === "revenue" ? "Revenue over time" : "Active users over time";
+
   return (
-    <Card className="col-span-4 lg:col-span-2">
+    <Card className="@container/chart gap-3">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="text-sm @min-[17rem]/chart:text-base">
+          {title}
+        </CardTitle>
         <CardAction>
-          <PeriodSelect />
+          <PeriodSelect label={title} value={interval} onChange={setInterval} />
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ChartArea color={color} seriesLabel={seriesLabel} />
+        <ChartArea
+          data={groupPoints(data, interval)}
+          interval={interval}
+          series={series}
+        />
       </CardContent>
     </Card>
   );

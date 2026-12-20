@@ -1,57 +1,113 @@
-import { Stat } from "@/types/general";
+import type { Metric, MetricId } from "@/types/analytics";
+import { isAtRisk } from "./catalog.ts";
+import { CUSTOMERS, customersAt } from "./customers.ts";
 import {
-  CircleDollarSignIcon,
-  Clock4Icon,
-  ShieldCheckIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
-  TriangleAlertIcon,
-  UsersIcon,
-} from "lucide-react";
+  daysIn,
+  previousPeriod,
+  shortPeriod,
+  shift,
+  type Period,
+} from "./periods.ts";
 
-export const STATS = {
-  dashboard: [
-    {
-      Icon: CircleDollarSignIcon,
-      label: "Monthly Revenue",
-      amount: "$24,820",
-    },
-    {
-      Icon: UsersIcon,
-      label: "Active Users",
-      amount: "8,492",
-    },
-    {
-      Icon: TrendingUpIcon,
-      label: "Conversion Rate",
-      amount: "6.84%",
-    },
-    {
-      Icon: TrendingDownIcon,
-      label: "Churn Rate",
-      amount: "2.3%",
-    },
-  ],
-  customers: [
-    {
-      Icon: UsersIcon,
-      label: "Total Customers",
-      amount: "2,486",
-    },
-    {
-      Icon: ShieldCheckIcon,
-      label: "Active Subscriptions",
-      amount: "1,924",
-    },
-    {
-      Icon: Clock4Icon,
-      label: "Trial Customers",
-      amount: "312",
-    },
-    {
-      Icon: TriangleAlertIcon,
-      label: "At Risk",
-      amount: "86",
-    },
-  ],
-} satisfies Record<string, Stat[]>;
+type Totals = Record<MetricId, number>;
+
+// Simulated visits per calendar month, January through December.
+// Differences of cumulative counts keep partial-month ranges additive.
+const visits = [
+  1512, 1468, 1630, 1792, 1748, 1826, 1954, 2083, 2358, 2466, 2894, 1420,
+];
+function traffic({ from, to }: Period) {
+  const date = new Date(from);
+  let count = 0;
+  while (date.getTime() <= Date.parse(to)) {
+    const month = date.getUTCMonth();
+    const length = new Date(
+      Date.UTC(date.getUTCFullYear(), month + 1, 0),
+    ).getUTCDate();
+    const start = date.getUTCDate() - 1;
+    const last = Math.min(
+      length,
+      start + 1 + (Date.parse(to) - date.getTime()) / 86400000,
+    );
+    count +=
+      Math.floor((last * visits[month]) / length) -
+      Math.floor((start * visits[month]) / length);
+    date.setUTCMonth(month + 1, 1);
+  }
+  return count;
+}
+
+function totals(range: Period, customers = customersAt(range.to)): Totals {
+  const { from, to } = range;
+  let revenue = 0,
+    users = 0,
+    subscriptions = 0,
+    trials = 0,
+    atRisk = 0;
+  for (const customer of customers) {
+    revenue += customer.mrr;
+    users += customer.activeUsers;
+    if (customer.status === "Active") subscriptions++;
+    if (customer.status === "Trial") trials++;
+    if (isAtRisk(customer)) atRisk++;
+  }
+  let opening = 0,
+    lost = 0,
+    conversions = 0;
+  for (const { activated, canceled } of CUSTOMERS) {
+    if (!activated || activated > to || (canceled && canceled < from)) continue;
+    if (activated >= from) conversions++;
+    else {
+      opening++;
+      if (canceled && canceled <= to) lost++;
+    }
+  }
+  return {
+    revenue,
+    users,
+    customers: customers.length,
+    subscriptions,
+    trials,
+    atRisk,
+    conversion: conversions / traffic(range),
+    churn: opening ? lost / opening : 0,
+  };
+}
+
+export function reportMetrics(
+  range: Period,
+  customers: ReturnType<typeof customersAt>,
+) {
+  const previous = previousPeriod(range);
+  const baseline = totals(previous);
+  const current = totals(range, customers);
+  const days = daysIn(range);
+  const samples = Math.min(12, days);
+  // Sample the running report at even intervals, always ending at the headline value.
+  const history = Array.from({ length: samples }, (_, i) =>
+    i === samples - 1
+      ? current
+      : totals({
+          from: range.from,
+          to: shift(range.from, Math.round(((days - 1) * i) / (samples - 1))),
+        }),
+  );
+  const metric = (id: MetricId): Metric => ({
+    id,
+    value: current[id],
+    change: baseline[id] ? (current[id] - baseline[id]) / baseline[id] : null,
+    comparison: days === 365 ? "prior year" : shortPeriod(previous),
+    trend: history.map((row) => ({ value: row[id] })),
+  });
+  return {
+    current,
+    previous,
+    baseline,
+    overview: (["revenue", "users", "conversion", "churn"] as const).map(
+      metric,
+    ),
+    customers: (
+      ["customers", "subscriptions", "trials", "atRisk"] as const
+    ).map(metric),
+  };
+}

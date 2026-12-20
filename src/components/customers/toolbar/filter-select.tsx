@@ -5,40 +5,53 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { SelectOption } from "@/types/general";
+import {
+  ArrowDownWideNarrowIcon,
+  LayersIcon,
+  CircleDotIcon,
+} from "lucide-react";
+import type { SelectOption } from "./options";
 
-type Props = {
-  label: string;
-  placeholder: string;
-  defaultValue: string;
-  options: SelectOption[];
-  className?: string;
+type Props<T extends string> = {
+  label: "Plan" | "Status" | "Sort";
+  value: NoInfer<T>;
+  onChange: (value: T) => void;
+  options: readonly SelectOption<T>[];
 };
 
-export default function FilterSelect({
+export default function FilterSelect<T extends string>({
   label,
-  placeholder,
-  defaultValue,
+  value,
+  onChange,
   options,
-  className,
-}: Props) {
+}: Props<T>) {
+  const Icon = {
+    Plan: LayersIcon,
+    Status: CircleDotIcon,
+    Sort: ArrowDownWideNarrowIcon,
+  }[label];
   return (
-    <Select defaultValue={defaultValue}>
+    <Select
+      value={value}
+      onValueChange={(raw) => {
+        const option = options.find((item) => item.value === raw);
+        if (option) onChange(option.value);
+      }}
+    >
       <SelectTrigger
-        className={cn(
-          "w-45 shrink-0 border-border bg-card! rounded-sm [&_span>svg]:hidden",
-          className,
-        )}
+        aria-label={label}
+        className="min-h-10 w-full min-w-0 rounded-lg bg-card! hover:bg-muted! lg:min-h-9 [&_span>svg]:hidden"
       >
-        <div className="flex gap-2">
-          <span className="text-muted-foreground">{label}:</span>
-          <SelectValue placeholder={placeholder} />
+        <div className="flex items-center gap-2 text-[13px]">
+          <Icon className="hidden size-4 text-muted-foreground @min-[19rem]/toolbar:@max-[28rem]/toolbar:block @min-[43rem]/toolbar:block" />
+          <SelectValue>
+            {options.find((item) => item.value === value)?.label}
+          </SelectValue>
         </div>
       </SelectTrigger>
       <SelectContent
         position="popper"
-        className="w-(--radix-select-trigger-width) rounded-sm shadow-xl"
+        className="min-w-40 w-(--radix-select-trigger-width) rounded-lg shadow-xl"
       >
         <div className="p-1.5">
           {options.map((option) => {

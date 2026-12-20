@@ -1,52 +1,80 @@
-import { DownloadIcon, SearchIcon } from "lucide-react";
-import { Card } from "../../card";
+import { RotateCcwIcon, SearchIcon } from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "../../ui/input-group";
+} from "@/components/ui/input-group";
 import FilterSelect from "./filter-select";
-import { SELECT_OPTIONS } from "@/data/select-options";
+import { SELECT_OPTIONS } from "./options";
 import { Button } from "@/components/ui/button";
+import { defaultFilters, type Filters } from "@/lib/directory";
 
-export default function Toolbar() {
+export default function Toolbar({
+  filters,
+  onChange,
+}: {
+  filters: Filters;
+  onChange: (filters: Filters) => void;
+}) {
+  const filtered =
+    filters.query !== "" ||
+    filters.plan !== "all" ||
+    filters.status !== "all" ||
+    filters.sort !== "newest";
   return (
-    <Card className="flex-row justify-between col-span-12">
-      <div className="flex gap-3">
-        <InputGroup className="w-68 rounded-sm border-border bg-card!">
+    <div
+      className="@container/toolbar"
+      role="group"
+      aria-label="Filter and sort customers"
+    >
+      <div className="grid grid-cols-2 gap-2 @min-[28rem]/toolbar:grid-cols-[1fr_1.15fr_1fr_auto] @min-[43rem]/toolbar:grid-cols-[minmax(12rem,1fr)_8rem_9rem_7.5rem_auto] @min-[52rem]/toolbar:gap-3 @min-[58rem]/toolbar:grid-cols-[minmax(14rem,1fr)_9rem_10rem_8.5rem_auto]">
+        <InputGroup className="col-span-full min-h-10 rounded-lg bg-background/50! lg:min-h-9 @min-[43rem]/toolbar:col-span-1 @min-[43rem]/toolbar:max-w-80">
           <InputGroupInput
-            placeholder="Search customers..."
-            className="placeholder:text-muted-foreground/50"
+            aria-label="Search customers"
+            value={filters.query}
+            onChange={(event) =>
+              onChange({ ...filters, query: event.target.value })
+            }
+            placeholder="Search customers…"
+            className="placeholder:text-muted-foreground md:text-[13px]"
+            type="search"
           />
           <InputGroupAddon>
-            <SearchIcon className="text-muted-foreground/50" />
+            <SearchIcon className="text-muted-foreground" />
           </InputGroupAddon>
         </InputGroup>
         <FilterSelect
           label="Plan"
-          placeholder="All plans"
-          defaultValue="all"
+          value={filters.plan}
+          onChange={(plan) => onChange({ ...filters, plan })}
           options={SELECT_OPTIONS.plan}
         />
         <FilterSelect
           label="Status"
-          placeholder="All statuses"
-          defaultValue="all"
+          value={filters.status}
+          onChange={(status) => onChange({ ...filters, status })}
           options={SELECT_OPTIONS.status}
-          className="w-54"
         />
         <FilterSelect
           label="Sort"
-          placeholder="Newest"
-          defaultValue="newest"
+          value={filters.sort}
+          onChange={(sort) => onChange({ ...filters, sort })}
           options={SELECT_OPTIONS.sort}
-          className="w-43"
         />
+        <Button
+          disabled={!filtered}
+          onClick={() => onChange(defaultFilters)}
+          aria-label="Reset filters"
+          variant="outline"
+          className="min-h-10 gap-2 rounded-lg bg-transparent! px-3 text-[13px] hover:bg-muted! lg:min-h-9"
+          title="Reset filters"
+        >
+          <RotateCcwIcon className="size-3.5" />
+          <span className="@min-[28rem]/toolbar:@max-[47rem]/toolbar:hidden">
+            Reset
+          </span>
+        </Button>
       </div>
-      <Button variant="outline" className="rounded-sm bg-card! gap-3 px-3">
-        <DownloadIcon />
-        Export
-      </Button>
-    </Card>
+    </div>
   );
 }

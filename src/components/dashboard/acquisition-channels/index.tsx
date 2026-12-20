@@ -1,24 +1,30 @@
-import { Card, CardContent, CardFooter, CardTitle } from "@/components/card";
-import { ArrowRightIcon } from "lucide-react";
+import {
+  Card,
+  CardActionLabel,
+  CardHeader,
+  CardContent,
+  CardTitle,
+} from "@/components/card";
 import ChartPie from "./chart-pie";
 import Legend from "./legend";
+import ChannelReport, { useChannels } from "./report";
 
 export default function AcquisitionChannels() {
+  const { data, total } = useChannels();
   return (
-    <Card className="col-span-4 sm:col-span-2">
-      <CardTitle>Top Acquisition Channels</CardTitle>
-      <CardContent className="flex flex-col gap-5 xl:flex-row xl:items-center">
-        <ChartPie />
-        <Legend />
+    <Card className="@container/channels @max-[56rem]/dashboard:col-span-full">
+      <CardHeader>
+        <CardTitle>Acquisition channels</CardTitle>
+        <ChannelReport>
+          <button type="button" className="min-h-8 rounded-sm">
+            <CardActionLabel>View report</CardActionLabel>
+          </button>
+        </ChannelReport>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col items-center justify-center gap-5 @min-[26rem]/channels:flex-row @min-[32rem]/channels:gap-8">
+        <ChartPie channels={data} total={total} />
+        <Legend channels={data} total={total} />
       </CardContent>
-      <CardFooter className="group gap-2 hover:cursor-pointer">
-        <span className="text-primary text-xs">View full report</span>
-        <ArrowRightIcon
-          color="var(--primary)"
-          size={16}
-          className="group-hover:translate-x-1 transition-transform"
-        />
-      </CardFooter>
     </Card>
   );
 }

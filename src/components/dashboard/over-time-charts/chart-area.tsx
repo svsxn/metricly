@@ -1,104 +1,202 @@
 "use client";
 
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceDot,
+  XAxis,
+  YAxis,
+  usePlotArea,
+} from "recharts";
 import { useId } from "react";
 import {
-  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import type { DataPoint, Series } from "@/types/analytics";
+import {
+  formatAxisTick,
+  formatDate,
+  formatDollars,
+  formatNumber,
+} from "@/lib/format";
 
-const chartData = [
-  { month: "June", amount: 12400 },
-  { month: "July", amount: 15100 },
-  { month: "August", amount: 9800 },
-  { month: "September", amount: 18600 },
-  { month: "October", amount: 22400 },
-  { month: "November", amount: 14200 },
-  { month: "December", amount: 19500 },
-  { month: "January", amount: 11200 },
-  { month: "February", amount: 16800 },
-  { month: "March", amount: 21300 },
-  { month: "April", amount: 20963 },
-  { month: "May", amount: 24820 },
-];
-
-const chartConfig = {
-  amount: {
-    label: "Amount",
-    color: "var(--chart-color)",
-  },
-} satisfies ChartConfig;
+import type { Interval } from "@/data/periods";
+import { useReport } from "../report-provider";
 
 type Props = {
-  color: string;
-  seriesLabel: string;
+  interval: Interval;
+  series: Series;
+  data: DataPoint[];
 };
 
-export default function ChartArea({ color, seriesLabel }: Props) {
-  const gradientId = useId();
+const chartConfig = {
+  revenue: { label: "Revenue", color: "var(--chart-1)" },
+  users: { label: "Users", color: "var(--chart-2)" },
+};
 
-  const formatYAxis = (value: number) => {
-    if (value === 0) return "$0";
-    return `$${(value / 1000).toFixed(0)}k`;
-  };
+function DateAxis({ data, interval }: Pick<Props, "data" | "interval">) {
+  // Keep the first and last dates while spacing the labels across the plot.
+  const width = usePlotArea()?.width ?? 0;
+  const steps = Math.min(data.length - 1, Math.max(1, Math.floor(width / 70)));
+  const ticks = Array.from(
+    { length: steps + 1 },
+    (_, i) => data[Math.round((i * (data.length - 1)) / steps)].date,
+  );
+  return (
+    <XAxis
+      dataKey="date"
+      interval="preserveStartEnd"
+      minTickGap={8}
+      ticks={ticks}
+      tick={{ fill: "var(--muted-foreground)" }}
+      tickLine={false}
+      axisLine={false}
+      tickMargin={12}
+      tickFormatter={(value: string) =>
+        interval === "Yearly"
+          ? value.slice(0, 4)
+          : interval === "Monthly"
+            ? formatDate(value).slice(0, 3)
+            : formatDate(value).split(",")[0]
+      }
+    />
+  );
+}
+
+export default function ChartArea({ data, series, interval }: Props) {
+  const gradientId = useId();
+  const {
+    report: { metrics },
+  } = useReport();
+  const { color, label } = chartConfig[series];
+  const format = series === "revenue" ? formatDollars : formatNumber;
+
+  const last = data[data.length - 1];
+
+  // A single closing balance has no line to plot. Compare both period ends
+  // on the same zero-based scale instead.
+  if (data.length === 1) {
+    const value = data[0][series];
+    const previous = metrics.baseline[series];
+    const max = Math.max(value, previous, 1);
+    return (
+      <div className="flex h-48 flex-col justify-evenly sm:h-56">
+        <p className="text-[13px] text-muted-foreground">{label} at close</p>
+        <dl className="space-y-5">
+          {[
+            { date: data[0].date, amount: value },
+            { date: metrics.previous.to, amount: previous },
+          ].map(({ date, amount }, index) => (
+            <div key={date}>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <dt className="text-muted-foreground">{formatDate(date)}</dt>
+                <dd className="font-medium tabular-nums">{format(amount)}</dd>
+              </div>
+              <div
+                aria-hidden="true"
+                className="mt-2 h-2.5 overflow-hidden rounded-sm bg-muted"
+              >
+                <div
+                  className="h-full rounded-sm"
+                  style={{
+                    width: `${(amount / max) * 100}%`,
+                    backgroundColor: color,
+                    opacity: index === 0 ? 1 : 0.45,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ "--chart-color": color } as React.CSSProperties}>
-      <div className="flex items-center gap-1.5 text-muted-foreground text-[13px]">
-        <div className="h-1 w-4 shrink-0 rounded-full bg-(--chart-color)" />
-        {seriesLabel}
-      </div>
-      <ChartContainer config={chartConfig} className="max-h-48 w-full">
-        <AreaChart
-          accessibilityLayer
-          data={chartData}
-          margin={{
-            left: 2,
-            right: 12,
-            top: 18,
-          }}
-        >
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="month"
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            tickFormatter={(value) => value.slice(0, 3)}
-          />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            tickFormatter={formatYAxis}
-            width={40}
-          />
-          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="5%"
-              stopColor="var(--chart-color)"
-              stopOpacity={0.8}
+    <ChartContainer
+      config={chartConfig}
+      className="aspect-auto h-48 w-full min-w-0 overflow-clip sm:h-56 2xl:h-60"
+    >
+      <AreaChart
+        accessibilityLayer
+        aria-label={`${label}, ${interval}`}
+        data={data}
+        margin={{
+          left: 0,
+          right: 14,
+          top: 12,
+        }}
+      >
+        <CartesianGrid
+          vertical={false}
+          stroke="var(--border)"
+          strokeDasharray="4 4"
+        />
+        <DateAxis data={data} interval={interval} />
+        <YAxis
+          tick={{ fill: "var(--muted-foreground)" }}
+          domain={[
+            (min: number) => Math.max(0, Math.floor(min * 0.99)),
+            "auto",
+          ]}
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tickFormatter={(value) => formatAxisTick(value, series)}
+          width={50}
+        />
+        <ChartTooltip
+          cursor={{ stroke: color, strokeDasharray: "4 4", strokeOpacity: 0.7 }}
+          content={
+            <ChartTooltipContent
+              labelFormatter={(value) => formatDate(String(value))}
+              formatter={(value) => (
+                <>
+                  <span className="text-muted-foreground">{label}</span>
+                  <span className="ml-auto font-medium tabular-nums">
+                    {format(Number(value))}
+                  </span>
+                </>
+              )}
             />
-            <stop
-              offset="95%"
-              stopColor="var(--chart-color)"
-              stopOpacity={0.1}
-            />
-          </linearGradient>
-          <Area
-            dataKey="amount"
-            type="linear"
-            fill={`url(#${gradientId})`}
-            fillOpacity={0.4}
-            stroke="var(--chart-color)"
-            stackId="a"
-            strokeWidth={1.25}
-          />
-        </AreaChart>
-      </ChartContainer>
-    </div>
+          }
+        />
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stopColor={color} stopOpacity={0.31} />
+          <stop offset="100%" stopColor={color} stopOpacity={0.01} />
+        </linearGradient>
+        <Area
+          dot={false}
+          dataKey={series}
+          isAnimationActive={false}
+          type="monotone"
+          activeDot={{ r: 5, stroke: "var(--card)", strokeWidth: 2 }}
+          fill={`url(#${gradientId})`}
+          fillOpacity={1}
+          stroke={color}
+          strokeLinecap="round"
+          strokeWidth={2.5}
+        />
+        <ReferenceDot
+          x={last.date}
+          y={last[series]}
+          r={8}
+          fill={color}
+          stroke="none"
+          fillOpacity={0.18}
+        />
+        <ReferenceDot
+          x={last.date}
+          y={last[series]}
+          r={4.5}
+          fill={color}
+          stroke="var(--card)"
+          strokeWidth={1.5}
+        />
+      </AreaChart>
+    </ChartContainer>
   );
 }

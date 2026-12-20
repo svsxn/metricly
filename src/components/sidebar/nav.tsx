@@ -1,23 +1,78 @@
-import { NAV_ITEMS, NAV_ITEMS_2 } from "@/data/nav-items";
-import NavItem from "./nav-item";
-import { Separator } from "../ui/separator";
+import {
+  ArrowUpRightIcon,
+  ActivityIcon,
+  ChartPieIcon,
+  ChartNoAxesColumnIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  LayoutGridIcon,
+  PlugIcon,
+  SettingsIcon,
+  UsersIcon,
+} from "lucide-react";
+import ActivityHistory from "@/components/dashboard/activity-history";
+import ChannelReport from "@/components/dashboard/acquisition-channels/report";
+import NavLink from "./nav-item";
 
-export default function Nav() {
+const upcoming = [
+  ["Analytics", ChartNoAxesColumnIcon],
+  ["Subscriptions", CreditCardIcon],
+  ["Integrations", PlugIcon],
+  ["Billing", FileTextIcon],
+  ["Settings", SettingsIcon],
+] as const;
+
+const heading =
+  "mb-2 px-3 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase";
+const item =
+  "flex w-full min-h-11 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+
+export default function Nav({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        {NAV_ITEMS.map(({ name, href, Icon }) => (
-          <NavItem key={href} name={name} href={href}>
-            <Icon className="size-5" aria-hidden="true" />
-          </NavItem>
-        ))}
+    <nav
+      aria-label="Dashboard"
+      className="space-y-7 [@media(max-height:850px)]:space-y-4 [&_svg]:size-[18px] [&_svg]:stroke-[1.8]"
+    >
+      <div>
+        <h2 className={heading}>Workspace</h2>
+        <div className="space-y-1">
+          <NavLink name="Overview" href="/dashboard" onNavigate={onNavigate}>
+            <LayoutGridIcon />
+          </NavLink>
+          <NavLink
+            name="Customers"
+            href="/dashboard/customers"
+            onNavigate={onNavigate}
+          >
+            <UsersIcon />
+          </NavLink>
+        </div>
       </div>
-      <Separator />
-      <div className="flex flex-col gap-2">
-        {NAV_ITEMS_2.map(({ name, href, Icon }) => (
-          <NavItem key={href} name={name} href={href}>
-            <Icon className="size-5" aria-hidden="true" />
-          </NavItem>
+      <div>
+        <h2 className={heading}>Reports</h2>
+        <ActivityHistory>
+          <button className={item} type="button">
+            <ActivityIcon />
+            Activity <ArrowUpRightIcon className="ml-auto size-3.5!" />
+          </button>
+        </ActivityHistory>
+        <ChannelReport>
+          <button className={item} type="button">
+            <ChartPieIcon />
+            Acquisition <ArrowUpRightIcon className="ml-auto size-3.5!" />
+          </button>
+        </ChannelReport>
+      </div>
+      <div className="border-t pt-6 [@media(max-height:850px)]:pt-4">
+        <h2 className={heading}>Coming soon</h2>
+        {upcoming.map(([name, Icon]) => (
+          <span
+            key={name}
+            className="flex items-center gap-3 px-3 py-3 text-sm text-muted-foreground/80 [@media(max-height:850px)]:py-2"
+          >
+            <Icon />
+            {name}
+          </span>
         ))}
       </div>
     </nav>

@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Metricly
 
-## Getting Started
+Metricly is a SaaS analytics demo built with the Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui and Recharts.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 24 and pnpm 12.29.0, the versions used for development and tests.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [Overview](http://localhost:3000/dashboard) or [Customers](http://localhost:3000/dashboard/customers). The root URL redirects to Overview. Saving a component refreshes the development preview.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Both pages use local fixtures. They run without a Supabase account or environment variables. The Supabase client helpers are available for future integration.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What works today
 
-## Learn More
+Overview and Customers open on November 2026. Choose any inclusive range from December 1, 2025 through November 30, 2026, or use a preset and press Apply. Both pages share the range while navigating. Refresh requests the current route again and preserves the controls. A full browser reload restores the default period. Narrow displays keep the customer name, plan, status and monthly recurring revenue visible. Select a row or press Enter on its details button for the full record.
 
-To learn more about Next.js, take a look at the following resources:
+The directory supports search by name or email, combined plan and status filters, oldest or newest ordering, and pagination. Reset returns to the first unfiltered page. These controls affect the directory only.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Each chart has its own daily, weekly, monthly or yearly interval. Weekly groups start at the beginning of the selection. Calendar groups include partial months and years. Each point is the closing balance for its group. When there is only one point, the chart compares the selected and previous closing balances.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Select Search or press `/` to find a customer. The bell opens activity history, and the profile menu switches between light, dark and system themes. Collapse the sidebar with the button beside Search to give tables more room. On phones the menu opens from the top left.
 
-## Deploy on Vercel
+Both pages link to Activity and Acquisition in the navigation. The channel report includes user, account, subscription and revenue totals.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Export creates CSV files locally. The summary includes the selected period and its comparison. Daily balances, activity and acquisition downloads cover the report. On Customers, Matching customers includes every filtered result in the current sort order across all pages. No customer data is sent to a service.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The demo is read-only. Editing and the destinations under Coming soon are unfinished.
+
+## How the sample data works
+
+- The directory contains 2,486 fictional accounts. The generator uses a repeatable sequence and reserved example.com email addresses. Reloading the page gives the same records.
+- Monthly revenue is the sum of active subscriptions at the report end. Trial and canceled accounts contribute zero. Customers include all three statuses. An account is at risk after at least 14 days of inactivity on an active plan.
+- Active users are simulated seats on active and trial accounts grouped by acquisition channel. Earlier sessions and usage are estimated for reports that predate each account's last recorded session. Activity times are relative to the selected end date.
+- Conversion divides new paid subscriptions by visits. Churn divides cancellations from the opening subscriber base by its size. Monthly visit totals are prorated for partial months. Full calendar months compare with the preceding calendar months. Other ranges compare with the previous span of equal length. Relative changes with a zero baseline display N/A.
+- `src/data/catalog.ts` defines reporting limits, plan prices and risk rule. `src/data/customers.ts` creates the directory. `src/data/overview.ts` reconstructs daily balances from lifecycle dates and supplies both activity feeds. `src/data/stats.ts` builds comparisons and sparklines.
+
+## Where to make changes
+
+- `src/app/dashboard` owns the dashboard layout and passes data to each page's components.
+- `src/data` holds sample records and totals. Amounts are in US dollars, ratios are fractions, calendar dates use YYYY-MM-DD, and elapsed times are in minutes.
+- `src/types` describes customers and analytics. Icon and color mappings live with their components.
+- `src/components/customers/customers-table.tsx` renders both tables. `src/lib/directory.ts` filters and paginates the account list.
+- `src/lib/format.ts` formats values for cards, tables and charts.
+
+## Checks
+
+```sh
+pnpm test
+pnpm run lint
+pnpm run typecheck
+pnpm run build
+```
+
+The tests use Node's built-in test runner. The production build fetches Inter through `next/font/google`. Run `pnpm start` after a successful build to preview production locally.

@@ -1,0 +1,183 @@
+.container {
+  container: customers / inline-size;
+}
+
+/* Let the banded header reach the card edges while keeping cell text aligned. */
+.surface {
+  margin-inline: calc(-1 * var(--card-padding, 0px));
+}
+
+.table :is(th, td):first-child {
+  padding-left: var(--card-padding, 0px);
+}
+
+.table :is(th, td):last-child {
+  padding-right: var(--card-padding, 0px);
+}
+
+.table thead {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+.table tr:has(button[aria-expanded="true"]) {
+  background: transparent;
+}
+
+/* Let the first column take the remaining space without a long email
+   or an expanded full-width row changing the column widths. */
+.row td:first-child > div {
+  contain: inline-size;
+}
+
+.table th {
+  height: 2.375rem;
+  padding-inline: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.row {
+  /* The disclosure button's hit area extends across the entire row. */
+  position: relative;
+}
+
+.row td {
+  padding: 0.6875rem 0;
+}
+
+.row td:first-child {
+  padding-right: 0.5rem;
+}
+
+.table .money {
+  width: 4.25rem;
+  text-align: right;
+}
+
+.table .toggle {
+  width: calc(2.125rem + var(--card-padding, 0px));
+}
+
+.table .status,
+.table .plan,
+.table .usage,
+.table .joined,
+.table .active,
+.email {
+  display: none;
+}
+
+@container customers (width < 18rem) {
+  .avatar {
+    display: none;
+  }
+}
+
+@container customers (width >= 25rem) {
+  .table .status {
+    display: table-cell;
+    width: 23%;
+  }
+
+  .inlineStatus {
+    display: none;
+  }
+}
+
+@container customers (width >= 32rem) {
+  .table .plan {
+    display: table-cell;
+    width: 14%;
+  }
+
+  .table .status {
+    width: 17%;
+  }
+
+  .table .money {
+    width: 13%;
+    text-align: left;
+  }
+
+  .summary {
+    display: none;
+  }
+
+  .email {
+    display: block;
+  }
+}
+
+@container customers (width >= 40rem) {
+  .table .joined {
+    display: table-cell;
+    width: 16%;
+  }
+
+  .table .plan,
+  .table .money {
+    width: 11.75%;
+  }
+
+  .table .status {
+    width: 14.5%;
+  }
+}
+
+@container customers (width >= 49rem) {
+  .table:not(.directory) .plan,
+  .table:not(.directory) .money {
+    width: 14%;
+  }
+
+  .table:not(.directory) .status {
+    width: 16%;
+  }
+
+  .directory .usage {
+    display: table-cell;
+    width: 15.5%;
+  }
+
+  .directory .plan,
+  .directory .money {
+    width: 10%;
+  }
+
+  .directory .status {
+    width: 12%;
+  }
+
+  .directory .joined {
+    width: 14.5%;
+  }
+}
+
+@container customers (width >= 56rem) {
+  .directory .active {
+    display: table-cell;
+    width: 10%;
+  }
+
+  .directory .plan {
+    width: 9%;
+  }
+
+  .directory .status {
+    width: 11%;
+  }
+
+  .directory .money {
+    width: 10%;
+  }
+
+  .directory .usage {
+    width: 14.5%;
+  }
+
+  .directory .joined {
+    width: 12.5%;
+  }
+}

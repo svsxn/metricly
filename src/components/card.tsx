@@ -1,91 +1,72 @@
+import type { ReactNode } from "react";
+import { ArrowRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LucideIcon } from "lucide-react";
-import type { ElementType, ReactNode } from "react";
 
-function Card<TElement extends ElementType = "div">({
-  as,
-  children,
-  className,
-}: {
-  as?: TElement;
+type CardProps = {
   children: ReactNode;
   className?: string;
-}) {
-  const Component = as ?? "div";
+};
 
+export function Card({ children, className }: CardProps) {
   return (
-    <Component
+    <div
       className={cn(
-        "flex flex-col gap-3 bg-card border rounded-sm p-4 sm:px-6 sm:py-5",
+        "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-(--card-padding) text-card-foreground shadow-[0_2px_5px_#10162a04] [--card-padding:1rem] sm:[--card-padding:1.25rem] 2xl:[--card-padding:1.5rem] dark:shadow-[inset_0_1px_#ffffff03]",
         className,
       )}
     >
       {children}
-    </Component>
-  );
-}
-
-function CardHeader({
-  icon,
-  children,
-}: {
-  icon?: {
-    Icon: LucideIcon;
-    color: string;
-    background: string;
-  };
-  children: ReactNode;
-}) {
-  const Icon = icon?.Icon;
-
-  return (
-    <div className="flex justify-between">
-      {Icon ? (
-        <div className="flex items-start gap-5">
-          <div className={cn("p-2 rounded-md", icon.background)}>
-            <Icon color={icon.color} size={28} />
-          </div>
-          {children}
-        </div>
-      ) : (
-        children
-      )}
     </div>
   );
 }
 
-function CardTitle({ children }: { children: ReactNode }) {
-  return <h2>{children}</h2>;
+export function CardHeader({ children, className }: CardProps) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-2",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
-function CardAction({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={cn("shrink-0", className)}>{children}</div>;
+export function CardTitle({ children, className }: CardProps) {
+  return (
+    <h2
+      className={cn(
+        "text-base font-semibold leading-6 tracking-[-0.025em] 2xl:text-[17px]",
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
 }
 
-function CardContent({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={cn("", className)}>{children}</div>;
+export function CardAction({ children, className }: CardProps) {
+  return <div className={cn("max-w-full", className)}>{children}</div>;
 }
 
-function CardFooter({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function CardContent({ children, className }: CardProps) {
+  return <div className={cn("min-w-0", className)}>{children}</div>;
+}
+
+export function CardFooter({ children, className }: CardProps) {
   return <div className={cn("flex items-center", className)}>{children}</div>;
 }
 
-export { Card, CardHeader, CardTitle, CardAction, CardContent, CardFooter };
+export function CardActionLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="group flex w-fit items-center gap-1.5 text-[13px] font-medium text-primary dark:text-accent-foreground">
+      {children}
+      <ArrowRightIcon
+        size={15}
+        aria-hidden="true"
+        className="transition-transform group-hover:translate-x-0.5"
+      />
+    </span>
+  );
+}

@@ -1,9 +1,20 @@
-import { Card, CardTitle } from "@/components/card";
+import type { Customer } from "@/types/customers";
+import Breakdown from "../breakdown";
 
-export default function LifecycleStatus() {
+export default function LifecycleStatus({
+  counts,
+}: {
+  counts: Record<Customer["status"], number>;
+}) {
   return (
-    <Card className="col-span-4">
-      <CardTitle>Lifecycle Status</CardTitle>
-    </Card>
+    <Breakdown
+      title="Lifecycle status"
+      counts={counts}
+      colors={{
+        Active: "bg-accent-teal",
+        Trial: "bg-accent-amber",
+        Canceled: "bg-accent-rose",
+      }}
+    />
   );
 }

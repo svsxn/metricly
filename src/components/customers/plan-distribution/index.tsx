@@ -1,9 +1,20 @@
-import { Card, CardTitle } from "@/components/card";
+import type { Customer } from "@/types/customers";
+import Breakdown from "../breakdown";
 
-export default function PlanDistribution() {
+export default function PlanDistribution({
+  counts,
+}: {
+  counts: Record<Customer["plan"], number>;
+}) {
   return (
-    <Card className="col-span-4">
-      <CardTitle>Plan Distribution</CardTitle>
-    </Card>
+    <Breakdown
+      title="Plan distribution"
+      counts={counts}
+      colors={{
+        Basic: "bg-slate-400",
+        Pro: "bg-accent-blue",
+        Business: "bg-accent-violet",
+      }}
+    />
   );
 }

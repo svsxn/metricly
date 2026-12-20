@@ -1,30 +1,26 @@
-import { ACQUISITION_CHANNELS } from "@/data/acquisition-channels";
+import { formatNumber, formatShare } from "@/lib/format";
+import type { ChannelChartProps } from "./chart-pie";
 
-const totalUsers = ACQUISITION_CHANNELS.reduce(
-  (sum, channel) => sum + channel.amount,
-  0,
-);
-
-export default function Legend() {
+export default function Legend({ channels, total }: ChannelChartProps) {
   return (
-    <div className="xl:mx-auto w-full xl:max-w-xs space-y-2 text-sm">
-      {ACQUISITION_CHANNELS.map((channel) => (
+    <div className="mx-auto w-full max-w-sm min-w-0 @min-[26rem]/channels:flex-1 divide-y text-[13px] @min-[32rem]/channels:text-sm">
+      {channels.map((channel) => (
         <div
-          key={channel.name}
-          className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3"
+          key={channel.id}
+          className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-2.5"
         >
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2">
             <div
-              className="size-2 shrink-0 rounded-xs"
-              style={{ backgroundColor: channel.color }}
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: channel.fill }}
             />
-            <span className="truncate">{channel.name}</span>
+            <span className="wrap-anywhere">{channel.name}</span>
           </div>
-          <span className="tabular-nums">
-            {channel.amount.toLocaleString("en-US")}
+          <span className="font-medium tabular-nums">
+            {formatNumber(channel.amount)}
           </span>
-          <span className="w-12 text-right tabular-nums text-muted-foreground">
-            {((channel.amount / totalUsers) * 100).toFixed(1)}%
+          <span className="w-14 text-right tabular-nums text-muted-foreground">
+            {formatShare(channel.amount, total)}
           </span>
         </div>
       ))}

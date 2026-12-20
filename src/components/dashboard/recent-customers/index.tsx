@@ -1,27 +1,35 @@
 import {
   Card,
-  CardAction,
+  CardActionLabel,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/card";
-import CustomersTable from "./customers-table";
-import { Button } from "@/components/ui/button";
+import CustomersTable from "@/components/customers/customers-table";
+import type { Customer } from "@/types/customers";
+
 import Link from "next/link";
 
-export default function RecentCustomers() {
+export default function RecentCustomers({
+  customers,
+}: {
+  customers: readonly Customer[];
+}) {
   return (
-    <Card className="col-span-4">
+    <Card className="col-span-full">
       <CardHeader>
-        <CardTitle>Recent Customers</CardTitle>
-        <CardAction>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/customers">View all customers</Link>
-          </Button>
-        </CardAction>
+        <CardTitle>Recent customers</CardTitle>
+        <Link
+          className="flex min-h-8 items-center rounded-sm"
+          href="/dashboard/customers"
+        >
+          <CardActionLabel>
+            View all<span className="sr-only"> customers</span>
+          </CardActionLabel>
+        </Link>
       </CardHeader>
       <CardContent>
-        <CustomersTable />
+        <CustomersTable variant="recent" customers={customers} />
       </CardContent>
     </Card>
   );
