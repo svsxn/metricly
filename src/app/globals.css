@@ -140,6 +140,34 @@
     outline-offset: 2px;
 }
 
+/* Recharts mounts the empty SVG before it can measure the plot. */
+.plot-placeholder,
+.trend-plot:not(:has(.recharts-area-curve))::before {
+    background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 24%);
+}
+
+.trend-plot:not(:has(.recharts-area-curve))::before,
+.channel-plot:not(:has(.recharts-sector))::before {
+    content: "";
+    position: absolute;
+    inset: 6% 3% 12% 10%;
+    pointer-events: none;
+}
+
+.channel-plot:not(:has(.recharts-sector))::before {
+    inset: 5%;
+    border-radius: 50%;
+    background: var(--muted);
+    mask-image: radial-gradient(closest-side, transparent 76%, black 77%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .trend-plot::before,
+    .channel-plot::before {
+        animation: pulse 1.6s ease-in-out infinite;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: 0s !important;

@@ -119,7 +119,7 @@ export default function ChartArea({ data, series, interval }: Props) {
   return (
     <ChartContainer
       config={chartConfig}
-      className="aspect-auto h-48 w-full min-w-0 overflow-clip sm:h-56 2xl:h-60"
+      className="trend-plot relative aspect-auto h-48 w-full min-w-0 overflow-clip sm:h-56 2xl:h-60"
     >
       <AreaChart
         accessibilityLayer
@@ -150,14 +150,18 @@ export default function ChartArea({ data, series, interval }: Props) {
           width={50}
         />
         <ChartTooltip
+          isAnimationActive={false}
           cursor={{ stroke: color, strokeDasharray: "4 4", strokeOpacity: 0.7 }}
           content={
             <ChartTooltipContent
+              className="gap-2 border-border bg-popover p-3 shadow-lg"
+              labelClassName="text-muted-foreground"
               labelFormatter={(value) => formatDate(String(value))}
               formatter={(value) => (
                 <>
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="ml-auto font-medium tabular-nums">
+                  <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+                  <span>{label}</span>
+                  <span className="ml-auto pl-2 font-semibold tabular-nums">
                     {format(Number(value))}
                   </span>
                 </>

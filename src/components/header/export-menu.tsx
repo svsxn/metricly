@@ -29,7 +29,13 @@ function download(name: string, csv: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export default function ExportMenu({ filters }: { filters?: Filters }) {
+export default function ExportMenu({
+  filters,
+  onPrepared,
+}: {
+  filters?: Filters;
+  onPrepared: (label: string) => void;
+}) {
   const { report } = useReport();
   const { from, to } = report.range;
   const rows = filters
@@ -92,9 +98,10 @@ export default function ExportMenu({ filters }: { filters?: Filters }) {
             key={name}
             disabled={count === 0}
             className="min-h-10 cursor-pointer justify-between"
-            onSelect={() =>
-              download(`metricly-${name}-${from}-${to}.csv`, build())
-            }
+            onSelect={() => {
+              download(`metricly-${name}-${from}-${to}.csv`, build());
+              onPrepared(label);
+            }}
           >
             {label}
             <span className="text-xs text-muted-foreground">

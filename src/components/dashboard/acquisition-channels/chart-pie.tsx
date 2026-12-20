@@ -18,7 +18,7 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
   return (
     <ChartContainer
       config={{}}
-      className="relative aspect-square w-full max-w-48 min-w-0 shrink-0 @min-[26rem]/channels:w-2/5 @min-[32rem]/channels:max-w-56"
+      className="channel-plot relative aspect-square w-full max-w-48 min-w-0 shrink-0 @min-[26rem]/channels:w-2/5 @min-[32rem]/channels:max-w-56"
     >
       <PieChart aria-label="Users by acquisition channel">
         <ChartTooltip
