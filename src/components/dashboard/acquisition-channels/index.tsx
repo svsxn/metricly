@@ -21,7 +21,7 @@ export default function AcquisitionChannels() {
     onSelect: (id: Channel["id"]) => setSelected(selected === id ? null : id),
   };
   return (
-    <Card className="@container/channels @max-[56rem]/dashboard:col-span-full">
+    <Card className="@container/channels @max-[59rem]/dashboard:col-span-full">
       <CardHeader>
         <CardTitle>Acquisition channels</CardTitle>
         <ChannelReport>

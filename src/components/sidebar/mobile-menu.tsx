@@ -12,7 +12,7 @@ export default function MobileMenu() {
 
   useEffect(() => {
     if (!open) return;
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia("(min-width: 80rem)");
     const close = () => setOpen(false);
     desktop.addEventListener("change", close);
     return () => desktop.removeEventListener("change", close);

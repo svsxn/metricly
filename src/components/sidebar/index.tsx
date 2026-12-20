@@ -45,8 +45,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <aside
         id="sidebar"
         className={cn(
-          "sticky top-0 hidden h-dvh w-[13.5rem] shrink-0 flex-col gap-7 overflow-y-auto [@media(max-height:850px)]:gap-4 border-r bg-sidebar px-3 pb-4 xl:w-[14.75rem] xl:px-4 2xl:w-64",
-          !collapsed && "lg:flex",
+          "sticky top-0 hidden h-dvh w-[14.75rem] shrink-0 flex-col gap-7 overflow-y-auto [@media(max-height:850px)]:gap-4 border-r bg-sidebar px-4 pb-4 2xl:w-64",
+          !collapsed && "xl:flex",
         )}
       >
         <div className="flex min-h-17 items-center px-3">
@@ -58,10 +58,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         <div className="border-b bg-sidebar">
           <div className="mx-auto flex h-15 max-w-[108rem] items-center gap-1 px-3 min-[360px]:gap-2 min-[360px]:px-4 sm:px-6 lg:h-17 lg:gap-4 xl:px-8">
-            <div className="-ml-2 lg:hidden">
+            <div className="-ml-2 xl:hidden">
               <MobileMenu />
             </div>
-            <div className={cn(!collapsed && "lg:hidden")}>
+            <div className={cn(!collapsed && "xl:hidden")}>
               <Brand />
             </div>
             <Button
@@ -72,11 +72,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
               title={collapsed ? "Show sidebar" : "Hide sidebar"}
               onClick={() => setCollapsed(!collapsed)}
-              className="hidden text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:bg-muted! lg:flex"
+              className="hidden text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:bg-muted! xl:flex"
             >
               <PanelLeftIcon className="size-[18px]" />
             </Button>
-            <span className="hidden h-5 w-px bg-border lg:block" />
+            <span className="hidden h-5 w-px bg-border xl:block" />
             <QuickActions />
           </div>
         </div>
