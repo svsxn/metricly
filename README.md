@@ -23,11 +23,13 @@ The directory supports search by name or email, combined plan and status filters
 
 Each chart has its own daily, weekly, monthly or yearly interval. Weekly groups start at the beginning of the selection. Calendar groups include partial months and years. Each point is the closing balance for its group. When there is only one point, the chart compares the selected and previous closing balances.
 
-Use the search icon to look up an account, the bell to search report activity, or the profile menu to change appearance. The channel report includes user, account, subscription and revenue totals.
+Select Search or press `/` to find a customer. The bell opens activity history, and the profile menu switches between light, dark and system themes. Collapse the sidebar with the button beside Search to give tables more room. On phones the menu opens from the top left.
+
+Both pages link to Activity and Acquisition in the navigation. The channel report includes user, account, subscription and revenue totals.
 
 Export creates CSV files locally. The summary includes the selected period and its comparison. Daily balances, activity and acquisition downloads cover the report. On Customers, Matching customers includes every filtered result in the current sort order across all pages. No customer data is sent to a service.
 
-The demo is read-only. Editing and the destinations marked Soon are unfinished.
+The demo is read-only. Editing and the destinations under Coming soon are unfinished.
 
 ## How the sample data works
 

@@ -18,7 +18,7 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
   return (
     <ChartContainer
       config={{}}
-      className="relative aspect-square w-full max-w-48 min-w-0 @min-[26rem]/channels:w-2/5 @min-[30rem]/channels:max-w-56"
+      className="relative aspect-square w-full max-w-48 min-w-0 shrink-0 @min-[26rem]/channels:w-2/5 @min-[32rem]/channels:max-w-56"
     >
       <PieChart aria-label="Users by acquisition channel">
         <ChartTooltip
@@ -31,19 +31,21 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
           data={channels}
           dataKey="amount"
           nameKey="name"
-          innerRadius="75%"
+          innerRadius="74%"
+          startAngle={90}
+          endAngle={-270}
           outerRadius="95%"
-          cornerRadius={5}
-          paddingAngle={4}
+          cornerRadius={4}
+          paddingAngle={3}
+          stroke="none"
         />
       </PieChart>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="flex flex-col items-center">
-          <span className="text-xs text-muted-foreground">Users</span>
-          <span className="text-2xl font-semibold tabular-nums">
+          <span className="text-2xl font-semibold tracking-tight tabular-nums @min-[32rem]/channels:text-[28px]">
             {formatNumber(total)}
           </span>
-          <span className="text-xs text-muted-foreground">Total</span>
+          <span className="text-xs text-muted-foreground">Active users</span>
         </div>
       </div>
     </ChartContainer>

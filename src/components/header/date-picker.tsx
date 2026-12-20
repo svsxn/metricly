@@ -73,7 +73,7 @@ export default function DatePicker() {
         <Button
           variant="outline"
           aria-label={`Date range, ${label}`}
-          className="h-10 min-w-0 flex-1 justify-center gap-1.5 rounded-sm px-1 text-xs font-normal transition-colors min-[390px]:text-sm sm:h-9 sm:flex-none sm:px-3"
+          className="h-10 min-w-0 flex-1 justify-center gap-2 rounded-lg bg-card! px-1 text-xs font-medium hover:bg-muted! min-[390px]:text-[13px] sm:h-9 sm:flex-none sm:px-3.5"
         >
           <CalendarIcon className={years ? "max-[359px]:hidden" : ""} />
           {label}
@@ -98,7 +98,7 @@ export default function DatePicker() {
                     format(draft.to, "yyyy-MM-dd") === value.to
                   : false
               }
-              className="h-8 px-2 text-xs aria-pressed:bg-accent"
+              className="h-8 px-2 text-xs aria-pressed:bg-accent! aria-pressed:text-accent-foreground"
             >
               {name}
             </Button>

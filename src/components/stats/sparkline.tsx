@@ -24,21 +24,21 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
     <ChartContainer
       config={chartConfig}
       aria-hidden="true"
-      className="col-start-2 row-start-1 h-6 w-full min-w-0 max-w-32 overflow-clip justify-self-end aspect-auto @min-[12rem]/metric:row-end-3 @min-[12rem]/metric:h-9 @min-[19rem]/metric:col-start-3 @min-[19rem]/metric:row-end-2"
+      className="col-start-2 row-start-2 aspect-auto h-6 w-full min-w-0 max-w-36 justify-self-end overflow-clip @min-[11rem]/metric:row-start-1 @min-[11rem]/metric:h-10 @min-[15rem]/metric:h-12"
     >
       <AreaChart
         accessibilityLayer={false}
         data={data}
         margin={{
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
+          top: 3,
+          right: 1,
+          bottom: 2,
+          left: 1,
         }}
       >
         <YAxis hide domain={["dataMin", "dataMax"]} />
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+          <stop offset="0%" stopColor={color} stopOpacity={0.26} />
           <stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient>
 
@@ -47,6 +47,8 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
           dataKey="value"
           stroke={color}
           strokeWidth={2}
+          strokeLinecap="round"
+          fillOpacity={1}
           fill={`url(#${gradientId})`}
           dot={false}
           activeDot={false}

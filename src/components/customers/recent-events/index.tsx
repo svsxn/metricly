@@ -70,7 +70,7 @@ export default function RecentEvents({
       <CardFooter>
         <ActivityHistory>
           <button type="button" className="min-h-8 rounded-sm">
-            <CardActionLabel revealArrow>View all events</CardActionLabel>
+            <CardActionLabel>View all events</CardActionLabel>
           </button>
         </ActivityHistory>
       </CardFooter>

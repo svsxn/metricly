@@ -21,12 +21,14 @@ type Props = {
 export default function OverTime({ series, data, range }: Props) {
   const [interval, setInterval] = useState(() => defaultInterval(range));
   const title =
-    series === "revenue" ? "Revenue Over Time" : "Active Users Over Time";
+    series === "revenue" ? "Revenue over time" : "Active users over time";
 
   return (
-    <Card>
+    <Card className="@container/chart gap-3">
       <CardHeader>
-        <CardTitle className="text-sm min-[400px]:text-base">{title}</CardTitle>
+        <CardTitle className="text-sm @min-[17rem]/chart:text-base">
+          {title}
+        </CardTitle>
         <CardAction>
           <PeriodSelect label={title} value={interval} onChange={setInterval} />
         </CardAction>

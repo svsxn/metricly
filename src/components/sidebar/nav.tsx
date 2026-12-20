@@ -1,38 +1,80 @@
-import { Separator } from "@/components/ui/separator";
-import { accountLinks, primaryLinks, type NavItem } from "./navigation";
+import {
+  ArrowUpRightIcon,
+  ActivityIcon,
+  ChartPieIcon,
+  ChartNoAxesColumnIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  LayoutGridIcon,
+  PlugIcon,
+  SettingsIcon,
+  UsersIcon,
+} from "lucide-react";
+import ActivityHistory from "@/components/dashboard/activity-history";
+import ChannelReport from "@/components/dashboard/acquisition-channels/report";
 import NavLink from "./nav-item";
 
-type Props = { onNavigate?: () => void };
+const upcoming = [
+  ["Analytics", ChartNoAxesColumnIcon],
+  ["Subscriptions", CreditCardIcon],
+  ["Integrations", PlugIcon],
+  ["Billing", FileTextIcon],
+  ["Settings", SettingsIcon],
+] as const;
 
-function NavGroup({ links, onNavigate }: Props & { links: NavItem[] }) {
+const heading =
+  "mb-2 px-3 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase";
+const item =
+  "flex w-full min-h-11 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+
+export default function Nav({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="flex flex-col gap-2">
-      {links.map(({ name, href, Icon }) =>
-        href ? (
-          <NavLink key={name} name={name} href={href} onNavigate={onNavigate}>
-            <Icon className="size-5" aria-hidden="true" />
+    <nav
+      aria-label="Dashboard"
+      className="space-y-7 [@media(max-height:850px)]:space-y-4 [&_svg]:size-[18px] [&_svg]:stroke-[1.8]"
+    >
+      <div>
+        <h2 className={heading}>Workspace</h2>
+        <div className="space-y-1">
+          <NavLink name="Overview" href="/dashboard" onNavigate={onNavigate}>
+            <LayoutGridIcon />
           </NavLink>
-        ) : (
+          <NavLink
+            name="Customers"
+            href="/dashboard/customers"
+            onNavigate={onNavigate}
+          >
+            <UsersIcon />
+          </NavLink>
+        </div>
+      </div>
+      <div>
+        <h2 className={heading}>Reports</h2>
+        <ActivityHistory>
+          <button className={item} type="button">
+            <ActivityIcon />
+            Activity <ArrowUpRightIcon className="ml-auto size-3.5!" />
+          </button>
+        </ActivityHistory>
+        <ChannelReport>
+          <button className={item} type="button">
+            <ChartPieIcon />
+            Acquisition <ArrowUpRightIcon className="ml-auto size-3.5!" />
+          </button>
+        </ChannelReport>
+      </div>
+      <div className="border-t pt-6 [@media(max-height:850px)]:pt-4">
+        <h2 className={heading}>Coming soon</h2>
+        {upcoming.map(([name, Icon]) => (
           <span
             key={name}
-            className="flex items-center gap-3 px-4 py-3 text-sm text-muted-foreground"
+            className="flex items-center gap-3 px-3 py-3 text-sm text-muted-foreground/80 [@media(max-height:850px)]:py-2"
           >
-            <Icon className="size-5" aria-hidden="true" />
+            <Icon />
             {name}
-            <span className="ml-auto text-xs">Soon</span>
           </span>
-        ),
-      )}
-    </div>
-  );
-}
-
-export default function Nav({ onNavigate }: Props) {
-  return (
-    <nav aria-label="Dashboard" className="flex flex-col gap-4">
-      <NavGroup links={primaryLinks} onNavigate={onNavigate} />
-      <Separator />
-      <NavGroup links={accountLinks} onNavigate={onNavigate} />
+        ))}
+      </div>
     </nav>
   );
 }

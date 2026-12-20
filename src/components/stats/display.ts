@@ -12,10 +12,10 @@ import { formatDollars, formatNumber, formatPercent } from "@/lib/format";
 import type { MetricId } from "@/types/analytics";
 
 export const colors = {
-  violet: { bg: "bg-chart-1/20", icon: "var(--chart-1)" },
-  blue: { bg: "bg-chart-2/20", icon: "var(--chart-2)" },
-  teal: { bg: "bg-chart-3/20", icon: "var(--chart-3)" },
-  red: { bg: "bg-chart-5/20", icon: "var(--chart-5)" },
+  violet: { bg: "bg-chart-1/12 text-chart-1", line: "var(--chart-1)" },
+  blue: { bg: "bg-chart-2/12 text-chart-2", line: "var(--chart-2)" },
+  teal: { bg: "bg-chart-3/12 text-chart-3", line: "var(--chart-3)" },
+  red: { bg: "bg-chart-5/12 text-chart-5", line: "var(--chart-5)" },
 };
 
 type MetricDisplay = {
@@ -29,50 +29,50 @@ type MetricDisplay = {
 export const metricDisplay: Record<MetricId, MetricDisplay> = {
   revenue: {
     Icon: CircleDollarSignIcon,
-    label: "Monthly Revenue",
+    label: "Monthly revenue",
     color: "violet",
     format: formatDollars,
   },
   users: {
     Icon: UsersIcon,
-    label: "Active Users",
+    label: "Active users",
     color: "blue",
     format: formatNumber,
   },
   conversion: {
     Icon: TrendingUpIcon,
-    label: "Conversion Rate",
+    label: "Conversion rate",
     color: "teal",
     format: formatPercent,
   },
   churn: {
     Icon: TrendingDownIcon,
-    label: "Churn Rate",
+    label: "Churn rate",
     color: "red",
     format: formatPercent,
     lowerIsBetter: true,
   },
   customers: {
     Icon: UsersIcon,
-    label: "Total Customers",
+    label: "Total customers",
     color: "violet",
     format: formatNumber,
   },
   subscriptions: {
     Icon: ShieldCheckIcon,
-    label: "Active Subscriptions",
+    label: "Active subscriptions",
     color: "blue",
     format: formatNumber,
   },
   trials: {
     Icon: Clock4Icon,
-    label: "Trial Customers",
+    label: "Trial customers",
     color: "teal",
     format: formatNumber,
   },
   atRisk: {
     Icon: TriangleAlertIcon,
-    label: "At Risk",
+    label: "At risk",
     color: "red",
     format: formatNumber,
     lowerIsBetter: true,

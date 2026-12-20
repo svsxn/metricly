@@ -28,7 +28,7 @@ export default function PeriodSelect({
     >
       <SelectTrigger
         aria-label={`${label} period`}
-        className="w-24 min-h-10 rounded-sm lg:min-h-8 border-border bg-card! text-xs"
+        className="min-h-10 w-24 rounded-md border-input bg-card! text-xs font-medium hover:bg-muted! lg:min-h-8"
       >
         <SelectValue>{value}</SelectValue>
       </SelectTrigger>

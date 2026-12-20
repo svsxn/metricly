@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MenuIcon, XIcon } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import Workspace from "./workspace";
 import Nav from "./nav";
 
 export default function MobileMenu() {
@@ -33,9 +34,9 @@ export default function MobileMenu() {
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 right-0 z-50 w-76 max-w-[90vw] overflow-y-auto overscroll-contain border-l bg-card px-4 pb-6 shadow-xl"
+          className="fixed inset-y-0 left-0 z-50 flex flex-col gap-5 w-72 max-w-[90vw] overflow-y-auto overscroll-contain border-r bg-sidebar px-4 pb-6 shadow-xl"
         >
-          <div className="mb-4 flex items-center justify-between py-2">
+          <div className="flex items-center justify-between py-2">
             <Dialog.Title className="text-lg font-medium">
               Navigation
             </Dialog.Title>
@@ -51,6 +52,7 @@ export default function MobileMenu() {
             </Dialog.Close>
           </div>
           <Nav onNavigate={() => setOpen(false)} />
+          <Workspace />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

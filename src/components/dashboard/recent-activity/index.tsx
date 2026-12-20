@@ -3,7 +3,7 @@ import {
   Card,
   CardActionLabel,
   CardContent,
-  CardFooter,
+  CardHeader,
   CardTitle,
 } from "@/components/card";
 import type { CustomerEvent } from "@/types/customers";
@@ -16,8 +16,17 @@ export default function RecentActivity({
 }) {
   return (
     <Card className="@max-[56rem]/dashboard:col-span-full">
-      <CardTitle>Recent Activity</CardTitle>
-      <CardContent className="flex flex-1 flex-col justify-between gap-1">
+      <CardHeader>
+        <CardTitle>Recent activity</CardTitle>
+        <ActivityHistory>
+          <button type="button" className="min-h-8 rounded-sm">
+            <CardActionLabel>
+              View all<span className="sr-only"> activity</span>
+            </CardActionLabel>
+          </button>
+        </ActivityHistory>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col justify-start divide-y">
         {!activities.length && (
           <p className="text-sm text-muted-foreground">
             No activity in this range.
@@ -31,13 +40,6 @@ export default function RecentActivity({
           />
         ))}
       </CardContent>
-      <CardFooter>
-        <ActivityHistory>
-          <button type="button" className="min-h-8 rounded-sm">
-            <CardActionLabel>View all activity</CardActionLabel>
-          </button>
-        </ActivityHistory>
-      </CardFooter>
     </Card>
   );
 }

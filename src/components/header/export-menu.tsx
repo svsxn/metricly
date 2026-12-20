@@ -76,10 +76,10 @@ export default function ExportMenu({ filters }: { filters?: Filters }) {
       <DropdownMenuTrigger asChild>
         <Button
           aria-label="Export"
-          className="size-10 rounded-sm p-0 transition-colors sm:h-9 sm:w-auto sm:px-3"
+          className="size-10 rounded-lg border-white/10 bg-linear-to-b from-white/10 to-transparent p-0 text-[13px] font-semibold shadow-xs hover:brightness-110 min-[420px]:w-auto min-[420px]:px-4 sm:h-9"
         >
           <DownloadIcon />
-          <span className="hidden sm:inline">Export</span>
+          <span className="hidden min-[420px]:inline">Export</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

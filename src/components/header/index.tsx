@@ -5,7 +5,6 @@ import { Button } from "../ui/button";
 import type { Filters } from "@/lib/directory";
 import DatePicker from "./date-picker";
 import ExportMenu from "./export-menu";
-import QuickActions from "./quick-actions";
 
 type Props = {
   title: string;
@@ -28,14 +27,14 @@ function Refresh() {
         aria-label="Refresh"
         disabled={pending}
         variant="outline"
-        className="size-10 rounded-sm p-0 transition-colors sm:h-9 sm:w-auto sm:px-3"
+        className="size-10 rounded-lg bg-card! p-0 hover:bg-muted! sm:size-9"
+        title="Refresh"
         onClick={() => {
           setNotice(true);
           startTransition(() => router.refresh());
         }}
       >
-        <RotateCwIcon className={pending ? "animate-spin" : ""} />{" "}
-        <span className="hidden sm:inline">Refresh</span>
+        <RotateCwIcon className={pending ? "animate-spin" : ""} />
       </Button>
       <span
         aria-live="polite"
@@ -53,19 +52,16 @@ function Refresh() {
 
 export default function Header({ title, description, filters }: Props) {
   return (
-    <header className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:pt-8">
+    <header className="flex flex-col gap-4 @min-[45rem]/dashboard:flex-row @min-[45rem]/dashboard:items-center @min-[45rem]/dashboard:justify-between">
       <div>
-        <div className="flex items-center justify-between gap-1">
-          <h1 className="text-[28px] font-semibold leading-tight min-[360px]:text-3xl sm:text-4xl">
-            {title}
-          </h1>
-          <div className="lg:absolute lg:right-0 lg:top-0">
-            <QuickActions />
-          </div>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <h1 className="text-[27px] leading-tight font-semibold tracking-[-0.04em] sm:text-[32px]">
+          {title}
+        </h1>
+        <p className="mt-1 text-pretty text-[13px] leading-5 text-muted-foreground sm:text-sm">
+          {description}
+        </p>
       </div>
-      <div className="flex items-center gap-2 sm:gap-4">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
         <DatePicker />
         <Refresh />
         <ExportMenu filters={filters} />

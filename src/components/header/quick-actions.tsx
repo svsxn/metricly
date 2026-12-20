@@ -1,11 +1,12 @@
 import {
   BellIcon,
+  ChevronDownIcon,
   SearchIcon,
   SunIcon,
   MoonIcon,
   MonitorIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTheme } from "next-themes";
 import ActivityHistory from "@/components/dashboard/activity-history";
 import ReportDialog from "@/components/dashboard/report-dialog";
@@ -69,9 +70,13 @@ function Profile() {
         <button
           type="button"
           aria-label="Profile and appearance"
-          className="grid size-8 place-items-center rounded-full bg-accent text-sm"
+          className="flex items-center gap-2.5 rounded-full text-sm font-medium"
         >
-          S
+          <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-violet-400 to-indigo-600 text-sm font-semibold text-white ring-1 ring-white/20 ring-inset sm:size-9">
+            S
+          </span>
+          <span className="hidden sm:inline">Sebastian</span>
+          <ChevronDownIcon className="hidden size-4 text-muted-foreground sm:block" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -98,7 +103,7 @@ function Profile() {
               key={name}
               variant="ghost"
               aria-pressed={name === theme}
-              className="w-full justify-start capitalize aria-pressed:bg-accent"
+              className="w-full justify-start capitalize aria-pressed:bg-accent aria-pressed:text-accent-foreground"
               onClick={() => setTheme(name)}
             >
               <Icon />
@@ -115,8 +120,35 @@ export default function QuickActions() {
   const {
     report: { range },
   } = useReport();
+  const search = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    function findCustomer(event: KeyboardEvent) {
+      if (
+        event.key !== "/" ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.defaultPrevented ||
+        event.repeat
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest("input,textarea,select,[contenteditable]")
+      )
+        return;
+      if (
+        document.querySelector('[role="dialog"],[role="menu"],[role="listbox"]')
+      )
+        return;
+      event.preventDefault();
+      search.current?.click();
+    }
+    window.addEventListener("keydown", findCustomer);
+    return () => window.removeEventListener("keydown", findCustomer);
+  }, []);
   return (
-    <div className="flex items-center gap-0.5 sm:gap-2 lg:gap-3">
+    <div className="flex min-w-0 flex-1 items-center justify-end gap-0.5 text-foreground sm:gap-3 lg:gap-4">
       <ReportDialog
         title="Find a customer"
         description={`All accounts as of ${formatDate(range.to)}`}
@@ -124,10 +156,16 @@ export default function QuickActions() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-9"
+            ref={search}
+            aria-keyshortcuts="/"
+            className="size-10 gap-2.5 text-muted-foreground sm:mr-auto sm:h-9 sm:w-auto sm:justify-start sm:rounded-md sm:px-2 sm:text-[13px] sm:font-normal"
             aria-label="Find a customer"
           >
-            <SearchIcon className="size-5" />
+            <SearchIcon className="size-[18px]" />
+            <span className="hidden sm:inline">Search customers…</span>
+            <kbd className="ml-1 hidden h-5 min-w-5 rounded border bg-card px-1 text-center font-sans text-xs leading-[18px] sm:block">
+              /
+            </kbd>
           </Button>
         }
       >
@@ -137,12 +175,13 @@ export default function QuickActions() {
         <Button
           variant="ghost"
           size="icon"
-          className="size-9"
+          className="size-10 text-muted-foreground"
           aria-label="Activity updates"
         >
           <BellIcon className="size-5" />
         </Button>
       </ActivityHistory>
+      <span className="mx-2 hidden h-5 w-px bg-border min-[360px]:block sm:mx-0" />
       <Profile />
     </div>
   );

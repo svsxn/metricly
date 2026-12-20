@@ -11,7 +11,7 @@ export function Card({ children, className }: CardProps) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 bg-card border rounded-sm p-4 sm:p-5 2xl:px-6",
+        "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-[0_2px_5px_#10162a04] sm:p-5 2xl:p-6 dark:shadow-[inset_0_1px_#ffffff03]",
         className,
       )}
     >
@@ -34,7 +34,16 @@ export function CardHeader({ children, className }: CardProps) {
 }
 
 export function CardTitle({ children, className }: CardProps) {
-  return <h2 className={className}>{children}</h2>;
+  return (
+    <h2
+      className={cn(
+        "text-base font-semibold leading-6 tracking-[-0.025em] 2xl:text-[17px]",
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
 }
 
 export function CardAction({ children, className }: CardProps) {
@@ -49,24 +58,14 @@ export function CardFooter({ children, className }: CardProps) {
   return <div className={cn("flex items-center", className)}>{children}</div>;
 }
 
-export function CardActionLabel({
-  children,
-  revealArrow = false,
-}: {
-  children: ReactNode;
-  revealArrow?: boolean;
-}) {
+export function CardActionLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="group flex w-fit items-center gap-2 text-xs text-primary dark:text-accent-violet">
+    <span className="group flex w-fit items-center gap-1.5 text-[13px] font-medium text-primary dark:text-accent-foreground">
       {children}
       <ArrowRightIcon
-        size={16}
+        size={15}
         aria-hidden="true"
-        className={
-          revealArrow
-            ? "w-0 -translate-x-2 scale-0 opacity-0 transition-all duration-300 ease-in-out group-hover:w-4 group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100"
-            : "transition-transform group-hover:translate-x-1"
-        }
+        className="transition-transform group-hover:translate-x-0.5"
       />
     </span>
   );

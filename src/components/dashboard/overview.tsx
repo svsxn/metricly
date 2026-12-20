@@ -9,26 +9,23 @@ import Stats from "@/components/stats";
 import { PAGE_SIZE } from "@/data/catalog";
 export default function Overview() {
   const { report } = useReport();
-  const { metrics, points, channels, recent, range, events } = report;
+  const { metrics, points, recent, range, events } = report;
   const key = range.from + range.to;
   return (
     <>
       <Header
         title="Overview"
-        description="Welcome back, Sebastian. Here's what's happening with your business."
+        description="Welcome back, Sebastian. Here’s your business summary."
       />
       <div
         key={key}
-        className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 @min-[46rem]/dashboard:grid-cols-2"
+        className="grid grid-cols-1 gap-3 mt-4 sm:gap-4 sm:mt-6 2xl:gap-5 @min-[46rem]/dashboard:grid-cols-2"
       >
         <Stats data={metrics.overview} />
         <OverTime series="revenue" data={points} range={range} />
         <OverTime series="users" data={points} range={range} />
         <RecentActivity activities={events} />
-        <AcquisitionChannels
-          channels={channels}
-          total={metrics.current.users}
-        />
+        <AcquisitionChannels />
         <RecentCustomers customers={recent.slice(0, PAGE_SIZE)} />
       </div>
     </>
