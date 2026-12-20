@@ -9,7 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { matchingCustomers, type Filters } from "@/lib/directory";
+import type { Customer } from "@/types/customers";
 import {
   activityCsv,
   channelCsv,
@@ -30,17 +30,14 @@ function download(name: string, csv: string) {
 }
 
 export default function ExportMenu({
-  filters,
+  matches: rows,
   onPrepared,
 }: {
-  filters?: Filters;
+  matches?: readonly Customer[];
   onPrepared: (label: string) => void;
 }) {
   const { report } = useReport();
   const { from, to } = report.range;
-  const rows = filters
-    ? matchingCustomers(report.accounts, filters)
-    : undefined;
   const actions = [
     ...(rows
       ? [

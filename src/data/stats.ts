@@ -18,8 +18,9 @@ const visits = [
 ];
 function traffic({ from, to }: Period) {
   const date = new Date(from);
+  const close = Date.parse(to);
   let count = 0;
-  while (date.getTime() <= Date.parse(to)) {
+  while (date.getTime() <= close) {
     const month = date.getUTCMonth();
     const length = new Date(
       Date.UTC(date.getUTCFullYear(), month + 1, 0),
@@ -27,7 +28,7 @@ function traffic({ from, to }: Period) {
     const start = date.getUTCDate() - 1;
     const last = Math.min(
       length,
-      start + 1 + (Date.parse(to) - date.getTime()) / 86400000,
+      start + 1 + (close - date.getTime()) / 86400000,
     );
     count +=
       Math.floor((last * visits[month]) / length) -
@@ -94,11 +95,12 @@ export function reportMetrics(
       to: shift(previous.to, Math.round((days * i) / steps)),
     });
   });
+  const comparison = days === 365 ? "prior year" : shortPeriod(previous);
   const metric = (id: MetricId): Metric => ({
     id,
     value: current[id],
     change: baseline[id] ? (current[id] - baseline[id]) / baseline[id] : null,
-    comparison: days === 365 ? "prior year" : shortPeriod(previous),
+    comparison,
     trend: history.map((row) => ({ value: row[id] })),
   });
   return {

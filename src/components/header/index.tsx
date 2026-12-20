@@ -2,17 +2,17 @@ import { CircleCheckIcon, RotateCwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useTransition } from "react";
 import { Button } from "../ui/button";
-import type { Filters } from "@/lib/directory";
+import type { Customer } from "@/types/customers";
 import DatePicker from "./date-picker";
 import ExportMenu from "./export-menu";
 
 type Props = {
   title: string;
   description: string;
-  filters?: Filters;
+  matches?: readonly Customer[];
 };
 
-export default function Header({ title, description, filters }: Props) {
+export default function Header({ title, description, matches }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<{ message: string } | null>(null);
@@ -49,7 +49,7 @@ export default function Header({ title, description, filters }: Props) {
           <RotateCwIcon className={pending ? "motion-safe:animate-spin" : ""} />
         </Button>
         <ExportMenu
-          filters={filters}
+          matches={matches}
           onPrepared={(label) => setNotice({ message: `${label} CSV ready` })}
         />
       </div>

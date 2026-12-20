@@ -12,6 +12,7 @@ import { reportMetrics } from "./stats.ts";
 
 // Accumulate changes once per account instead of copying the directory for every day.
 export function dailyPoints(range: Period): DataPoint[] {
+  const start = Date.parse(range.from);
   const points = Array.from({ length: daysIn(range) }, (_, i) => ({
     date: shift(range.from, i),
     users: 0,
@@ -22,7 +23,7 @@ export function dailyPoints(range: Period): DataPoint[] {
     const i =
       date <= range.from
         ? 0
-        : (Date.parse(date) - Date.parse(range.from)) / 86400000;
+        : (Date.parse(date) - start) / 86400000;
     points[i].users += users;
     points[i].revenue += revenue;
   }
@@ -65,6 +66,7 @@ const featured: Record<string, [CustomerEvent["type"], number]> = {
 
 function eventsDuring({ from, to }: Period) {
   const events: CustomerEvent[] = [];
+  const close = Date.parse(to);
   function add(
     account: Account,
     type: CustomerEvent["type"],
@@ -87,7 +89,7 @@ function eventsDuring({ from, to }: Period) {
       customer: name,
       type,
       description: descriptions[type],
-      minutesAgo: (Date.parse(to) - Date.parse(date)) / 60000 + minutes,
+      minutesAgo: (close - Date.parse(date)) / 60000 + minutes,
     });
   }
   CUSTOMERS.forEach((account) => {

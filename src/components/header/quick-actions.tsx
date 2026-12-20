@@ -7,7 +7,7 @@ import {
   MoonIcon,
   MonitorIcon,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "next-themes";
 import ActivityHistory from "@/components/dashboard/activity-history";
 import ReportDialog from "@/components/dashboard/report-dialog";
@@ -21,7 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { defaultFilters, directoryPage } from "@/lib/directory";
+import { defaultFilters, directoryPage, matchingCustomers } from "@/lib/directory";
 import { formatNumber, formatDate } from "@/lib/format";
 
 function SearchResults() {
@@ -32,11 +32,12 @@ function SearchResults() {
   const [requestedPage, setPage] = useState(1);
   const resultsRef = useRef<HTMLParagraphElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { rows, page, pageCount, start, end, total } = directoryPage(
-    accounts,
-    { ...defaultFilters, query },
-    requestedPage,
+  const matches = useMemo(
+    () => matchingCustomers(accounts, { ...defaultFilters, query }),
+    [accounts, query],
   );
+  const { rows, page, pageCount, start, end, total } =
+    directoryPage(matches, requestedPage);
   return (
     <div className="space-y-3">
       <Input

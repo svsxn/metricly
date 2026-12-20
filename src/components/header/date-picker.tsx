@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { format, parseISO, subMonths } from "date-fns";
 import { useReport } from "@/components/dashboard/report-provider";
 import { periodSummary, presets, shortPeriod, type Period } from "@/data/periods";
@@ -9,7 +10,6 @@ import { CalendarIcon } from "lucide-react";
 import { type DateRange } from "react-day-picker";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
@@ -17,6 +17,16 @@ import {
 } from "@/components/ui/popover";
 
 const wideScreen = "(min-width: 48rem)";
+const Calendar = dynamic(
+  () => import("@/components/ui/calendar").then((module) => module.Calendar),
+  {
+    loading: () => (
+      <div role="status" className="grid h-80 w-60 place-items-center text-sm text-muted-foreground md:w-[31rem]">
+        Loading calendar…
+      </div>
+    ),
+  },
+);
 
 function subscribe(onChange: () => void) {
   const media = window.matchMedia(wideScreen);

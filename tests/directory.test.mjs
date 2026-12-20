@@ -9,13 +9,14 @@ import {
 } from "../src/lib/directory.ts";
 
 const directory = (filters = {}, page = 1) =>
-  directoryPage(CUSTOMERS, { ...defaultFilters, ...filters }, page);
+  directoryPage(matchingCustomers(CUSTOMERS, { ...defaultFilters, ...filters }), page);
 
 test("the complete directory is reachable, including the final partial page", () => {
-  const { pageCount } = directory();
+  const matches = matchingCustomers(CUSTOMERS, defaultFilters);
+  const { pageCount } = directoryPage(matches, 1);
   const ids = [];
   for (let page = 1; page <= pageCount; page++) {
-    const result = directory({}, page);
+    const result = directoryPage(matches, page);
     assert.equal(result.start, ids.length + 1);
     assert.ok(result.rows.length <= PAGE_SIZE);
     ids.push(...result.rows.map((row) => row.id));

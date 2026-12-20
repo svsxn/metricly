@@ -16,11 +16,11 @@ import Toolbar from "../toolbar";
 import Pagination from "./pagination";
 
 export default function Directory({
-  accounts,
+  matches,
   filters,
   setFilters,
 }: {
-  accounts: readonly Customer[];
+  matches: readonly Customer[];
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
@@ -31,11 +31,8 @@ export default function Directory({
     setFilters(next);
     setPage(1);
   }
-  const { rows, page, pageCount, start, end, total } = directoryPage(
-    accounts,
-    filters,
-    requestedPage,
-  );
+  const { rows, page, pageCount, start, end, total } =
+    directoryPage(matches, requestedPage);
 
   return (
     <Card className="col-span-full @container/directory gap-4">

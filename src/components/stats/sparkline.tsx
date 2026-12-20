@@ -1,9 +1,6 @@
-"use client";
-
 import { useId } from "react";
-import { Area, AreaChart, YAxis } from "recharts";
 import type { Metric } from "@/types/analytics";
-import { type ChartConfig, ChartContainer } from "../ui/chart";
+import { sparkline } from "@/lib/sparkline";
 
 type Props = {
   data: Metric["trend"];
@@ -11,59 +8,37 @@ type Props = {
   description: string;
 };
 
-const chartConfig = {
-  value: {
-    label: "Value",
-    color: "var(--primary)",
-  },
-} satisfies ChartConfig;
-
 export default function Sparkline({ data, color, description }: Props) {
-  const gradientId = useId();
+  const gradient = useId();
+  const shape = sparkline(data.map((point) => point.value));
+  if (!shape) return null;
+  const { path, width, end } = shape;
 
   return (
-    <ChartContainer
-      config={chartConfig}
+    <div
       role="img"
       aria-label={description}
       title={description}
-      className="col-start-2 row-start-2 aspect-auto h-8 w-full min-w-0 max-w-36 justify-self-end overflow-clip @min-[11rem]/metric:row-start-1 @min-[11rem]/metric:h-10 @min-[15rem]/metric:h-12"
+      className="col-start-2 row-start-2 h-8 w-full min-w-0 max-w-36 justify-self-end px-[3px] py-1 @min-[11rem]/metric:row-start-1 @min-[11rem]/metric:h-10 @min-[15rem]/metric:h-12"
     >
-      <AreaChart
-        accessibilityLayer={false}
-        data={data}
-        margin={{
-          top: 4,
-          right: 3,
-          bottom: 4,
-          left: 3,
-        }}
-      >
-        <YAxis hide domain={["dataMin", "dataMax"]} />
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.26} />
-          <stop offset="100%" stopColor={color} stopOpacity={0} />
-        </linearGradient>
-
-        <Area
-          type="monotone"
-          dataKey="value"
-          stroke={color}
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          fillOpacity={1}
-          fill={`url(#${gradientId})`}
-          dot={({ cx, cy, index }) =>
-            index === data.length - 1 ? (
-              <circle key={index} cx={cx} cy={cy} r={2.5} fill={color} />
-            ) : (
-              <g key={index} />
-            )
-          }
-          activeDot={false}
-          isAnimationActive={false}
-        />
-      </AreaChart>
-    </ChartContainer>
+      <svg aria-hidden="true" className="size-full overflow-visible">
+        <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" overflow="visible">
+          <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor={color} stopOpacity={0.26} />
+            <stop offset="1" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+          <path d={`${path}V100H0Z`} fill={`url(#${gradient})`} />
+          <path
+            d={path}
+            vectorEffect="non-scaling-stroke"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+        <circle cx="100%" cy={`${end}%`} r={2.5} fill={color} />
+      </svg>
+    </div>
   );
 }
