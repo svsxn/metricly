@@ -32,13 +32,9 @@ function History() {
           ? `${formatNumber(matches.length)} matching ${matches.length === 1 ? "event" : "events"}`
           : "No matching events"}
       </p>
-      <div className="space-y-2">
+      <div className="divide-y">
         {matches.slice(0, limit).map((event) => (
-          <ActivityRow
-            key={event.id}
-            {...event}
-            description={`${event.customer} ${event.description}`}
-          />
+          <ActivityRow key={event.id} event={event} />
         ))}
       </div>
       {matches.length > limit && (

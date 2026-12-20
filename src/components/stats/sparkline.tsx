@@ -7,7 +7,8 @@ import { type ChartConfig, ChartContainer } from "../ui/chart";
 
 type Props = {
   data: Metric["trend"];
-  color?: string;
+  color: string;
+  description: string;
 };
 
 const chartConfig = {
@@ -17,23 +18,25 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export default function Sparkline({ data, color = "var(--primary)" }: Props) {
+export default function Sparkline({ data, color, description }: Props) {
   const gradientId = useId();
 
   return (
     <ChartContainer
       config={chartConfig}
-      aria-hidden="true"
-      className="col-start-2 row-start-2 aspect-auto h-6 w-full min-w-0 max-w-36 justify-self-end overflow-clip @min-[11rem]/metric:row-start-1 @min-[11rem]/metric:h-10 @min-[15rem]/metric:h-12"
+      role="img"
+      aria-label={description}
+      title={description}
+      className="col-start-2 row-start-2 aspect-auto h-8 w-full min-w-0 max-w-36 justify-self-end overflow-clip @min-[11rem]/metric:row-start-1 @min-[11rem]/metric:h-10 @min-[15rem]/metric:h-12"
     >
       <AreaChart
         accessibilityLayer={false}
         data={data}
         margin={{
-          top: 3,
-          right: 1,
-          bottom: 2,
-          left: 1,
+          top: 4,
+          right: 3,
+          bottom: 4,
+          left: 3,
         }}
       >
         <YAxis hide domain={["dataMin", "dataMax"]} />
@@ -46,11 +49,17 @@ export default function Sparkline({ data, color = "var(--primary)" }: Props) {
           type="monotone"
           dataKey="value"
           stroke={color}
-          strokeWidth={2}
+          strokeWidth={1.8}
           strokeLinecap="round"
           fillOpacity={1}
           fill={`url(#${gradientId})`}
-          dot={false}
+          dot={({ cx, cy, index }) =>
+            index === data.length - 1 ? (
+              <circle key={index} cx={cx} cy={cy} r={2.5} fill={color} />
+            ) : (
+              <g key={index} />
+            )
+          }
           activeDot={false}
           isAnimationActive={false}
         />

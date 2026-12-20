@@ -82,16 +82,18 @@ export function reportMetrics(
   const baseline = totals(previous);
   const current = totals(range, customers);
   const days = daysIn(range);
-  const samples = Math.min(12, days);
-  // Sample the running report at even intervals, always ending at the headline value.
-  const history = Array.from({ length: samples }, (_, i) =>
-    i === samples - 1
-      ? current
-      : totals({
-          from: range.from,
-          to: shift(range.from, Math.round(((days - 1) * i) / (samples - 1))),
-        }),
-  );
+  // Slide both boundaries between the periods so rates never compare a
+  // partial first day with an entire month. Calendar months can differ in length.
+  const steps = Math.min(11, days);
+  const previousDays = daysIn(previous);
+  const history = Array.from({ length: steps + 1 }, (_, i) => {
+    if (i === 0) return baseline;
+    if (i === steps) return current;
+    return totals({
+      from: shift(previous.from, Math.round((previousDays * i) / steps)),
+      to: shift(previous.to, Math.round((days * i) / steps)),
+    });
+  });
   const metric = (id: MetricId): Metric => ({
     id,
     value: current[id],

@@ -26,18 +26,14 @@ export default function RecentActivity({
           </button>
         </ActivityHistory>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-start divide-y">
+      <CardContent className="flex flex-1 flex-col justify-between divide-y">
         {!activities.length && (
           <p className="text-sm text-muted-foreground">
             No activity in this range.
           </p>
         )}
         {activities.slice(0, 5).map((activity) => (
-          <ActivityRow
-            key={activity.id}
-            {...activity}
-            description={`${activity.customer} ${activity.description}`}
-          />
+          <ActivityRow key={activity.id} event={activity} />
         ))}
       </CardContent>
     </Card>

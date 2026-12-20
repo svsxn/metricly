@@ -198,7 +198,7 @@ test("daily and grouped charts reconcile to account balances, including partial 
   }
 });
 
-test("trends end at each headline value, and zero baselines have no relative change", () => {
+test("trends use the same endpoints as the relative change, including zero baselines", () => {
   for (const period of [
     ...Object.values(presets),
     { from: "2026-07-14", to: "2026-07-14" },
@@ -207,6 +207,7 @@ test("trends end at each headline value, and zero baselines have no relative cha
     assert.equal(points.length, daysIn(period));
     for (const metric of [...metrics.overview, ...metrics.customers]) {
       const baseline = metrics.baseline[metric.id];
+      assert.equal(metric.trend[0].value, baseline);
       assert.equal(metric.trend.at(-1).value, metric.value);
       assert.equal(
         metric.change,
@@ -218,5 +219,13 @@ test("trends end at each headline value, and zero baselines have no relative cha
       metrics.current.conversion >= 0 && metrics.current.conversion <= 1,
     );
     assert.ok(metrics.current.churn >= 0 && metrics.current.churn <= 1);
+  }
+});
+
+test("intermediate rate samples use a rolling period of comparable length", () => {
+  const { metrics } = createReport(presets["Last 7 days"]);
+  const middle = createReport({ from: "2026-11-20", to: "2026-11-26" });
+  for (const metric of metrics.overview) {
+    assert.equal(metric.trend[3].value, middle.metrics.current[metric.id]);
   }
 });
