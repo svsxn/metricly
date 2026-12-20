@@ -39,12 +39,13 @@ export default function DatePicker() {
   const [month, setMonth] = React.useState<Date>();
   const earliest = parseISO(REPORT_START);
   const latest = parseISO(REPORT_END);
+  // Keep the requested month when switching between one and two calendars.
+  const lastStart = wide ? subMonths(latest, 1) : latest;
 
   function choose({ from, to }: Period) {
     const first = parseISO(from);
     setDraft({ from: first, to: parseISO(to) });
-    const lastStart = wide ? subMonths(latest, 1) : latest;
-    setMonth(first > lastStart ? lastStart : first);
+    setMonth(first);
   }
   function apply() {
     if (!draft?.from || !draft.to) return;
@@ -81,51 +82,53 @@ export default function DatePicker() {
       </PopoverTrigger>
       <PopoverContent
         aria-label="Choose a date range"
-        className="w-auto max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1.5rem)] overflow-y-auto p-3"
+        className="w-auto max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1.5rem)] gap-0 overflow-hidden p-0"
         collisionPadding={8}
         align="start"
       >
-        <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
-          {Object.entries(presets).map(([name, value]) => (
-            <Button
-              size="sm"
-              key={name}
-              onClick={() => choose(value)}
-              variant="outline"
-              aria-pressed={
-                draft?.from && draft.to
-                  ? format(draft.from, "yyyy-MM-dd") === value.from &&
-                    format(draft.to, "yyyy-MM-dd") === value.to
-                  : false
-              }
-              className="h-8 px-2 text-xs aria-pressed:bg-accent! aria-pressed:text-accent-foreground"
-            >
-              {name}
-            </Button>
-          ))}
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-3">
+          <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
+            {Object.entries(presets).map(([name, value]) => (
+              <Button
+                size="sm"
+                key={name}
+                onClick={() => choose(value)}
+                variant="outline"
+                aria-pressed={
+                  draft?.from && draft.to
+                    ? format(draft.from, "yyyy-MM-dd") === value.from &&
+                      format(draft.to, "yyyy-MM-dd") === value.to
+                    : false
+                }
+                className="h-8 px-2 text-xs aria-pressed:bg-accent! aria-pressed:text-accent-foreground"
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+          <Calendar
+            mode="range"
+            month={month && month > lastStart ? lastStart : month}
+            onMonthChange={setMonth}
+            startMonth={earliest}
+            endMonth={latest}
+            disabled={[{ before: earliest }, { after: latest }]}
+            showOutsideDays={false}
+            selected={draft}
+            onSelect={(_, date) =>
+              setDraft((current) => {
+                if (!current?.from || current.to) return { from: date };
+                return date < current.from
+                  ? { from: date, to: current.from }
+                  : { from: current.from, to: date };
+              })
+            }
+            numberOfMonths={wide ? 2 : 1}
+            className="mx-auto px-0 py-3 [--cell-size:2.125rem]"
+            autoFocus
+          />
         </div>
-        <Calendar
-          mode="range"
-          month={month}
-          onMonthChange={setMonth}
-          startMonth={earliest}
-          endMonth={latest}
-          disabled={[{ before: earliest }, { after: latest }]}
-          showOutsideDays={false}
-          selected={draft}
-          onSelect={(_, date) =>
-            setDraft((current) => {
-              if (!current?.from || current.to) return { from: date };
-              return date < current.from
-                ? { from: date, to: current.from }
-                : { from: current.from, to: date };
-            })
-          }
-          numberOfMonths={wide ? 2 : 1}
-          className="mx-auto px-0 py-3 [--cell-size:2.125rem]"
-          autoFocus
-        />
-        <div className="flex items-center justify-between gap-2 border-t pt-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t p-3">
           <span
             aria-live="polite"
             className="max-w-32 text-xs text-muted-foreground md:max-w-none"

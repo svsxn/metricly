@@ -29,6 +29,7 @@ function SearchResults() {
   } = useReport();
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
+  const resultsRef = useRef<HTMLParagraphElement>(null);
   const { rows, page, pageCount, start, end, total } = directoryPage(
     accounts,
     { ...defaultFilters, query },
@@ -45,7 +46,12 @@ function SearchResults() {
           setPage(1);
         }}
       />
-      <p role="status" className="text-xs text-muted-foreground">
+      <p
+        role="status"
+        ref={resultsRef}
+        tabIndex={-1}
+        className="scroll-mt-16 rounded-sm text-xs text-muted-foreground"
+      >
         {formatNumber(start)}–{formatNumber(end)} of {formatNumber(total)}
       </p>
       <CustomersTable
@@ -55,7 +61,12 @@ function SearchResults() {
       />
       {pageCount > 1 && (
         <div className="flex justify-center">
-          <Pagination page={page} count={pageCount} onChange={setPage} />
+          <Pagination
+            page={page}
+            count={pageCount}
+            onChange={setPage}
+            resultsRef={resultsRef}
+          />
         </div>
       )}
     </div>

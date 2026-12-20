@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -25,6 +25,7 @@ export default function Directory({
   setFilters: (filters: Filters) => void;
 }) {
   const [requestedPage, setPage] = useState(1);
+  const resultsRef = useRef<HTMLSpanElement>(null);
   const { rows, page, pageCount, start, end, total } = directoryPage(
     accounts,
     filters,
@@ -39,7 +40,9 @@ export default function Directory({
           <span className="@max-[18rem]/directory:capitalize">directory</span>
         </CardTitle>
         <span
-          className="text-xs tabular-nums text-muted-foreground @min-[32rem]/directory:text-[13px]"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="scroll-mt-8 rounded-sm text-xs tabular-nums text-muted-foreground @min-[32rem]/directory:text-[13px]"
           role="status"
         >
           {total
@@ -66,7 +69,12 @@ export default function Directory({
           <p className="hidden text-[13px] text-muted-foreground @min-[32rem]/directory:block">
             Page {page} of {formatNumber(pageCount)}
           </p>
-          <Pagination page={page} count={pageCount} onChange={setPage} />
+          <Pagination
+            page={page}
+            count={pageCount}
+            onChange={setPage}
+            resultsRef={resultsRef}
+          />
         </CardFooter>
       )}
     </Card>
