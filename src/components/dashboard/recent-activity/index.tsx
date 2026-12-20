@@ -15,7 +15,7 @@ export default function RecentActivity({
   activities: readonly CustomerEvent[];
 }) {
   return (
-    <Card className="@max-[56rem]/dashboard:col-span-full">
+    <Card className="@max-[59rem]/dashboard:col-span-full">
       <CardHeader>
         <CardTitle>Recent activity</CardTitle>
         <ActivityHistory>
@@ -26,18 +26,14 @@ export default function RecentActivity({
           </button>
         </ActivityHistory>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-start divide-y">
+      <CardContent className="divide-y">
         {!activities.length && (
           <p className="text-sm text-muted-foreground">
             No activity in this range.
           </p>
         )}
         {activities.slice(0, 5).map((activity) => (
-          <ActivityRow
-            key={activity.id}
-            {...activity}
-            description={`${activity.customer} ${activity.description}`}
-          />
+          <ActivityRow key={activity.id} event={activity} />
         ))}
       </CardContent>
     </Card>

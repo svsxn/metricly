@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   ChartPieIcon,
   ChartNoAxesColumnIcon,
+  ChevronDownIcon,
   CreditCardIcon,
   FileTextIcon,
   LayoutGridIcon,
@@ -63,18 +64,20 @@ export default function Nav({ onNavigate }: { onNavigate?: () => void }) {
           </button>
         </ChannelReport>
       </div>
-      <div className="border-t pt-6 [@media(max-height:850px)]:pt-4">
-        <h2 className={heading}>Coming soon</h2>
-        {upcoming.map(([name, Icon]) => (
-          <span
-            key={name}
-            className="flex items-center gap-3 px-3 py-3 text-sm text-muted-foreground/80 [@media(max-height:850px)]:py-2"
-          >
-            <Icon />
-            {name}
-          </span>
-        ))}
-      </div>
+      <details className="group border-t pt-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+          Coming soon
+          <ChevronDownIcon className="ml-auto size-4! transition-transform group-open:rotate-180" />
+        </summary>
+        <ul className="space-y-3 px-3 pt-2 text-[13px] text-muted-foreground">
+          {upcoming.map(([name, Icon]) => (
+            <li key={name} className="flex items-center gap-3">
+              <Icon className="size-4!" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </details>
     </nav>
   );
 }

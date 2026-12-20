@@ -42,11 +42,9 @@ export function matchingCustomers(
 }
 
 export function directoryPage(
-  accounts: readonly Customer[],
-  filters: Filters,
+  matches: readonly Customer[],
   requestedPage: number,
 ) {
-  const matches = matchingCustomers(accounts, filters);
   const total = matches.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pageCount, Math.max(1, requestedPage));

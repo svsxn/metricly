@@ -5,14 +5,35 @@ import {
   ChevronsRightIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { RefObject } from "react";
 
-type Props = { page: number; count: number; onChange: (page: number) => void };
+type Props = {
+  page: number;
+  count: number;
+  onChange: (page: number) => void;
+  resultsRef: RefObject<HTMLElement | null>;
+};
 
 const arrow =
   "size-9 shrink-0 rounded-md bg-transparent! hover:bg-muted! @min-[32rem]/directory:size-8";
 const compact = "@min-[32rem]/directory:hidden";
 
-export default function Pagination({ page, count, onChange }: Props) {
+export default function Pagination({ page, count, onChange, resultsRef }: Props) {
+  function navigate(next: number) {
+    if (next === page) return;
+    onChange(next);
+    // The result count stays mounted when the expanded row disappears.
+    // Nearest also works inside the independently scrolling search dialog.
+    const results = resultsRef.current;
+    if (!results) return;
+    const top = results.getBoundingClientRect().top;
+    results.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // Keep keyboard focus on the pagination controls if both ends fit.
+    if (results.getBoundingClientRect().top !== top || next === 1 || next === count) {
+      results.focus({ preventScroll: true });
+    }
+  }
+
   // Keep the first, last and nearby pages available without rendering hundreds of buttons.
   const center = Math.max(2, Math.min(count - 1, page));
   const numbers = [
@@ -25,7 +46,7 @@ export default function Pagination({ page, count, onChange }: Props) {
         size="icon"
         className={`${arrow} ${compact}`}
         aria-label="First page"
-        onClick={() => onChange(1)}
+        onClick={() => navigate(1)}
         disabled={page === 1}
       >
         <ChevronsLeftIcon />
@@ -35,7 +56,7 @@ export default function Pagination({ page, count, onChange }: Props) {
         size="icon"
         className={arrow}
         aria-label="Previous page"
-        onClick={() => onChange(page - 1)}
+        onClick={() => navigate(page - 1)}
         disabled={page === 1}
       >
         <ChevronLeftIcon />
@@ -62,7 +83,7 @@ export default function Pagination({ page, count, onChange }: Props) {
               className="size-8 rounded-md border-transparent! bg-transparent! text-[13px] text-muted-foreground hover:bg-muted! aria-[current=page]:bg-accent! aria-[current=page]:text-accent-foreground"
               aria-label={`Page ${n}`}
               aria-current={page === n ? "page" : undefined}
-              onClick={() => onChange(n)}
+              onClick={() => navigate(n)}
             >
               {n}
             </Button>
@@ -74,7 +95,7 @@ export default function Pagination({ page, count, onChange }: Props) {
         size="icon"
         className={arrow}
         aria-label="Next page"
-        onClick={() => onChange(page + 1)}
+        onClick={() => navigate(page + 1)}
         disabled={page === count}
       >
         <ChevronRightIcon />
@@ -84,7 +105,7 @@ export default function Pagination({ page, count, onChange }: Props) {
         size="icon"
         className={`${arrow} ${compact}`}
         aria-label="Last page"
-        onClick={() => onChange(count)}
+        onClick={() => navigate(count)}
         disabled={page === count}
       >
         <ChevronsRightIcon />

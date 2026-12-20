@@ -1,4 +1,5 @@
 import {
+  CheckIcon,
   BellIcon,
   ChevronDownIcon,
   SearchIcon,
@@ -6,7 +7,7 @@ import {
   MoonIcon,
   MonitorIcon,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "next-themes";
 import ActivityHistory from "@/components/dashboard/activity-history";
 import ReportDialog from "@/components/dashboard/report-dialog";
@@ -20,7 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { defaultFilters, directoryPage } from "@/lib/directory";
+import { defaultFilters, directoryPage, matchingCustomers } from "@/lib/directory";
 import { formatNumber, formatDate } from "@/lib/format";
 
 function SearchResults() {
@@ -29,14 +30,18 @@ function SearchResults() {
   } = useReport();
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
-  const { rows, page, pageCount, start, end, total } = directoryPage(
-    accounts,
-    { ...defaultFilters, query },
-    requestedPage,
+  const resultsRef = useRef<HTMLParagraphElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const matches = useMemo(
+    () => matchingCustomers(accounts, { ...defaultFilters, query }),
+    [accounts, query],
   );
+  const { rows, page, pageCount, start, end, total } =
+    directoryPage(matches, requestedPage);
   return (
     <div className="space-y-3">
       <Input
+        ref={inputRef}
         aria-label="Find a customer"
         placeholder="Search by name or email…"
         value={query}
@@ -45,17 +50,34 @@ function SearchResults() {
           setPage(1);
         }}
       />
-      <p role="status" className="text-xs text-muted-foreground">
-        {formatNumber(start)}–{formatNumber(end)} of {formatNumber(total)}
+      <p
+        role="status"
+        ref={resultsRef}
+        tabIndex={-1}
+        className="scroll-mt-16 rounded-sm text-xs text-muted-foreground"
+      >
+        {total
+          ? `${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(total)}`
+          : "0 results"}
       </p>
       <CustomersTable
         key={query + ":" + page}
         customers={rows}
         variant="recent"
+        onClear={() => {
+          setQuery("");
+          setPage(1);
+          inputRef.current?.focus();
+        }}
       />
       {pageCount > 1 && (
         <div className="flex justify-center">
-          <Pagination page={page} count={pageCount} onChange={setPage} />
+          <Pagination
+            page={page}
+            count={pageCount}
+            onChange={setPage}
+            resultsRef={resultsRef}
+          />
         </div>
       )}
     </div>
@@ -108,6 +130,7 @@ function Profile() {
             >
               <Icon />
               {name}
+              {name === theme && <CheckIcon aria-hidden="true" className="ml-auto" />}
             </Button>
           ))}
         </div>

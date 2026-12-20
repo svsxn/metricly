@@ -10,6 +10,7 @@ import {
   summaryCsv,
 } from "../src/lib/exports.ts";
 import { matchingCustomers, defaultFilters } from "../src/lib/directory.ts";
+import { formatPercent } from "../src/lib/format.ts";
 
 const report = createReport({ from: "2026-10-01", to: "2026-10-31" });
 const rows = (file) => file.trimEnd().split("\r\n");
@@ -40,6 +41,14 @@ test("customer CSV contains every filtered result in directory order", () => {
     ),
   );
 });
+test("CSV usage matches the displayed percentage for historical accounts", () => {
+  const entries = rows(customerCsv(report.accounts, report.range.to)).slice(1);
+  assert.ok(report.accounts.some((c) => formatPercent(c.usage) === "7.14%"));
+  entries.forEach((entry, i) => {
+    assert.equal(entry.split(",")[7] + "%", formatPercent(report.accounts[i].usage));
+  });
+});
+
 test("report downloads reflect selected dates and reconcile balances", () => {
   const summary = rows(summaryCsv(report));
   assert.equal(summary.length, 3);

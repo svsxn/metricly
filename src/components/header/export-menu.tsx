@@ -9,7 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { matchingCustomers, type Filters } from "@/lib/directory";
+import type { Customer } from "@/types/customers";
 import {
   activityCsv,
   channelCsv,
@@ -29,12 +29,15 @@ function download(name: string, csv: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export default function ExportMenu({ filters }: { filters?: Filters }) {
+export default function ExportMenu({
+  matches: rows,
+  onPrepared,
+}: {
+  matches?: readonly Customer[];
+  onPrepared: (label: string) => void;
+}) {
   const { report } = useReport();
   const { from, to } = report.range;
-  const rows = filters
-    ? matchingCustomers(report.accounts, filters)
-    : undefined;
   const actions = [
     ...(rows
       ? [
@@ -92,9 +95,10 @@ export default function ExportMenu({ filters }: { filters?: Filters }) {
             key={name}
             disabled={count === 0}
             className="min-h-10 cursor-pointer justify-between"
-            onSelect={() =>
-              download(`metricly-${name}-${from}-${to}.csv`, build())
-            }
+            onSelect={() => {
+              download(`metricly-${name}-${from}-${to}.csv`, build());
+              onPrepared(label);
+            }}
           >
             {label}
             <span className="text-xs text-muted-foreground">

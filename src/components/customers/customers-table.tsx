@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useId, useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -15,34 +16,53 @@ import {
   formatDate,
   formatMoney,
   formatPercent,
-  formatTimeAgo,
   getInitials,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import ReportTime from "@/components/dashboard/report-time";
 import { CHANNEL_NAMES, isAtRisk } from "@/data/catalog";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
 
-type DisplayStatus = Customer["status"] | "At risk";
-
-const statusStyles: Record<DisplayStatus, string> = {
-  "At risk": "bg-orange-500/10 text-orange-800 dark:text-orange-300",
+const statusStyles: Record<Customer["status"], string> = {
   Active: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
   Trial: "bg-amber-500/10 text-amber-800 dark:text-amber-300",
   Canceled: "bg-rose-500/10 text-rose-800 dark:text-rose-300",
 };
 
-function Status({ status }: { status: DisplayStatus }) {
+function Status({
+  customer,
+  inline = false,
+}: {
+  customer: Customer;
+  inline?: boolean;
+}) {
+  const { status } = customer;
   return (
-    <Badge
+    <span
       className={cn(
-        "h-[22px] gap-1.5 rounded-full px-2 font-medium",
-        statusStyles[status],
+        inline ? styles.inlineStatus : "flex flex-col items-start gap-0.5",
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" />
-      {status}
-    </Badge>
+      <Badge
+        className={cn(
+          "gap-1.5 font-medium",
+          statusStyles[status],
+          inline
+            ? "ml-2 h-4 rounded-none border-0 bg-transparent p-0"
+            : "h-[22px] rounded-full px-2",
+        )}
+      >
+        <span className="size-1.5 rounded-full bg-current" />
+        {status}
+      </Badge>
+      {isAtRisk(customer) && (
+        <span className="flex items-center gap-1 text-xs font-medium text-orange-700 dark:text-orange-300">
+          <TriangleAlertIcon className="size-3" aria-hidden="true" />
+          At risk
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -54,12 +74,8 @@ const avatarColors = [
   "bg-amber-500/15 text-amber-800 dark:text-amber-300",
 ];
 
-function Identity({
-  name,
-  email,
-  plan,
-  status,
-}: Pick<Customer, "name" | "email" | "plan"> & { status: DisplayStatus }) {
+function Identity({ customer }: { customer: Customer }) {
+  const { name, email, plan } = customer;
   const initials = getInitials(name);
   const colorIndex = (name.charCodeAt(0) + name.length) % avatarColors.length;
   return (
@@ -84,16 +100,7 @@ function Identity({
           </p>
           <div className={styles.summary}>
             {plan}
-            <span
-              className={cn(
-                styles.inlineStatus,
-                "ml-2 inline-flex items-center gap-1 align-middle bg-transparent!",
-                statusStyles[status],
-              )}
-            >
-              <span className="size-1.5 rounded-full bg-current" />
-              {status}
-            </span>
+            <Status customer={customer} inline />
           </div>
         </div>
       </div>
@@ -117,12 +124,12 @@ function Usage({ value }: { value: number }) {
 
 function Details({ customer }: { customer: Customer }) {
   return (
-    <div className="rounded-lg border bg-background/60 p-4 text-[13px] whitespace-normal">
+    <div className="rounded-lg border border-accent-violet/20 bg-accent-violet/5 p-4 text-[13px] whitespace-normal motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150">
       <p className="wrap-anywhere font-medium">{customer.name}</p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
       {isAtRisk(customer) && (
         <p className="mt-2 text-xs text-orange-700 dark:text-orange-300">
-          Active subscription · No activity for at least 14 days
+          No activity for at least 14 days
         </p>
       )}
       <dl className="mt-3 grid grid-cols-2 gap-3 @min-[25rem]/customers:grid-cols-3 @min-[42rem]/customers:grid-cols-5">
@@ -132,7 +139,9 @@ function Details({ customer }: { customer: Customer }) {
         </div>
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Last active</dt>
-          <dd>{formatTimeAgo(customer.lastActiveMinutesAgo)}</dd>
+          <dd>
+            <ReportTime minutesAgo={customer.lastActiveMinutesAgo} />
+          </dd>
         </div>
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Active users</dt>
@@ -156,9 +165,10 @@ function Details({ customer }: { customer: Customer }) {
 type Props = {
   customers: readonly Customer[];
   variant: "recent" | "directory";
+  onClear?: () => void;
 };
 
-export default function CustomersTable({ customers, variant }: Props) {
+export default function CustomersTable({ customers, variant, onClear }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const tableId = useId();
   const directory = variant === "directory";
@@ -210,20 +220,19 @@ export default function CustomersTable({ customers, variant }: Props) {
             {customers.map((customer) => {
               const { id, plan, mrr, joined, usage, lastActiveMinutesAgo } =
                 customer;
-              const status = isAtRisk(customer) ? "At risk" : customer.status;
               const open = expanded === id;
               const detailsId = `${tableId}-${id}`;
               return (
                 <Fragment key={id}>
                   <TableRow className={cn(styles.row, open && "border-b-0")}>
                     <TableCell>
-                      <Identity {...customer} status={status} />
+                      <Identity customer={customer} />
                     </TableCell>
                     <TableCell className={styles.plan}>
                       <span className="text-[13px]">{plan}</span>
                     </TableCell>
                     <TableCell className={styles.status}>
-                      <Status status={status} />
+                      <Status customer={customer} />
                     </TableCell>
                     <TableCell
                       className={cn(styles.money, "font-medium tabular-nums")}
@@ -250,7 +259,7 @@ export default function CustomersTable({ customers, variant }: Props) {
                           "text-[13px] text-muted-foreground",
                         )}
                       >
-                        {formatTimeAgo(lastActiveMinutesAgo)}
+                        <ReportTime minutesAgo={lastActiveMinutesAgo} />
                       </TableCell>
                     )}
                     <TableCell className={styles.toggle}>
@@ -259,7 +268,7 @@ export default function CustomersTable({ customers, variant }: Props) {
                         aria-label={`Details for ${customer.name}`}
                         aria-expanded={open}
                         aria-controls={open ? detailsId : undefined}
-                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground after:absolute after:inset-0 aria-expanded:bg-accent aria-expanded:text-accent-foreground"
+                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors after:absolute after:inset-0 hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground"
                         onClick={() => setExpanded(open ? null : id)}
                       >
                         <ChevronDownIcon
@@ -288,9 +297,17 @@ export default function CustomersTable({ customers, variant }: Props) {
                   colSpan={columnCount}
                   className="py-10 text-center text-muted-foreground whitespace-normal"
                 >
-                  {directory
-                    ? "No customers match your filters."
-                    : "No customers found."}
+                  <div className="flex flex-col items-center gap-2">
+                    <SearchXIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+                    <p className="font-medium">
+                      {onClear ? "No matching customers" : "No new customers in this period"}
+                    </p>
+                    {onClear && (
+                      <Button variant="outline" onClick={onClear}>
+                        {directory ? "Clear search and filters" : "Clear search"}
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             )}

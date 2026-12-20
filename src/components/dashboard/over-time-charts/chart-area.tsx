@@ -33,7 +33,7 @@ type Props = {
 };
 
 const chartConfig = {
-  revenue: { label: "Revenue", color: "var(--chart-1)" },
+  revenue: { label: "MRR", color: "var(--chart-1)" },
   users: { label: "Users", color: "var(--chart-2)" },
 };
 
@@ -72,7 +72,8 @@ export default function ChartArea({ data, series, interval }: Props) {
     report: { metrics },
   } = useReport();
   const { color, label } = chartConfig[series];
-  const format = series === "revenue" ? formatDollars : formatNumber;
+  const revenue = series === "revenue";
+  const format = revenue ? formatDollars : formatNumber;
 
   const last = data[data.length - 1];
 
@@ -118,7 +119,7 @@ export default function ChartArea({ data, series, interval }: Props) {
   return (
     <ChartContainer
       config={chartConfig}
-      className="aspect-auto h-48 w-full min-w-0 overflow-clip sm:h-56 2xl:h-60"
+      className="trend-plot relative aspect-auto h-48 w-full min-w-0 overflow-clip sm:h-56 2xl:h-60"
     >
       <AreaChart
         accessibilityLayer
@@ -149,14 +150,18 @@ export default function ChartArea({ data, series, interval }: Props) {
           width={50}
         />
         <ChartTooltip
+          isAnimationActive={false}
           cursor={{ stroke: color, strokeDasharray: "4 4", strokeOpacity: 0.7 }}
           content={
             <ChartTooltipContent
+              className="gap-2 border-border bg-popover p-3 shadow-lg"
+              labelClassName="text-muted-foreground"
               labelFormatter={(value) => formatDate(String(value))}
               formatter={(value) => (
                 <>
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="ml-auto font-medium tabular-nums">
+                  <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+                  <span>{label}</span>
+                  <span className="ml-auto pl-2 font-semibold tabular-nums">
                     {format(Number(value))}
                   </span>
                 </>
@@ -165,20 +170,34 @@ export default function ChartArea({ data, series, interval }: Props) {
           }
         />
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor={color} stopOpacity={0.31} />
+          <stop
+            offset="5%"
+            stopColor={color}
+            stopOpacity={revenue ? 0.31 : 0.09}
+          />
           <stop offset="100%" stopColor={color} stopOpacity={0.01} />
         </linearGradient>
         <Area
-          dot={false}
+          dot={
+            !revenue && data.length <= 31
+              ? {
+                  r: 2.25,
+                  strokeWidth: 1.5,
+                  stroke: color,
+                  fill: "var(--card)",
+                }
+              : false
+          }
           dataKey={series}
           isAnimationActive={false}
-          type="monotone"
+          type={revenue ? "monotone" : "stepAfter"}
           activeDot={{ r: 5, stroke: "var(--card)", strokeWidth: 2 }}
           fill={`url(#${gradientId})`}
           fillOpacity={1}
           stroke={color}
           strokeLinecap="round"
-          strokeWidth={2.5}
+          strokeWidth={revenue ? 2.5 : 2}
+          strokeLinejoin="round"
         />
         <ReferenceDot
           x={last.date}

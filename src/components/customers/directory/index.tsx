@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -9,27 +9,30 @@ import {
   CardTitle,
 } from "@/components/card";
 import type { Customer } from "@/types/customers";
-import { directoryPage, type Filters } from "@/lib/directory";
+import { defaultFilters, directoryPage, type Filters } from "@/lib/directory";
 import { formatNumber } from "@/lib/format";
 import CustomersTable from "../customers-table";
 import Toolbar from "../toolbar";
 import Pagination from "./pagination";
 
 export default function Directory({
-  accounts,
+  matches,
   filters,
   setFilters,
 }: {
-  accounts: readonly Customer[];
+  matches: readonly Customer[];
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
   const [requestedPage, setPage] = useState(1);
-  const { rows, page, pageCount, start, end, total } = directoryPage(
-    accounts,
-    filters,
-    requestedPage,
-  );
+  const resultsRef = useRef<HTMLSpanElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  function updateFilters(next: Filters) {
+    setFilters(next);
+    setPage(1);
+  }
+  const { rows, page, pageCount, start, end, total } =
+    directoryPage(matches, requestedPage);
 
   return (
     <Card className="col-span-full @container/directory gap-4">
@@ -39,7 +42,9 @@ export default function Directory({
           <span className="@max-[18rem]/directory:capitalize">directory</span>
         </CardTitle>
         <span
-          className="text-xs tabular-nums text-muted-foreground @min-[32rem]/directory:text-[13px]"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="scroll-mt-8 rounded-sm text-xs tabular-nums text-muted-foreground @min-[32rem]/directory:text-[13px]"
           role="status"
         >
           {total
@@ -47,18 +52,16 @@ export default function Directory({
             : "0 results"}
         </span>
       </CardHeader>
-      <Toolbar
-        filters={filters}
-        onChange={(next) => {
-          setFilters(next);
-          setPage(1);
-        }}
-      />
+      <Toolbar filters={filters} onChange={updateFilters} searchRef={searchRef} />
       <CardContent>
         <CustomersTable
           key={JSON.stringify([filters, page])}
           variant="directory"
           customers={rows}
+          onClear={() => {
+            updateFilters(defaultFilters);
+            searchRef.current?.focus();
+          }}
         />
       </CardContent>
       {pageCount > 1 && (
@@ -66,7 +69,12 @@ export default function Directory({
           <p className="hidden text-[13px] text-muted-foreground @min-[32rem]/directory:block">
             Page {page} of {formatNumber(pageCount)}
           </p>
-          <Pagination page={page} count={pageCount} onChange={setPage} />
+          <Pagination
+            page={page}
+            count={pageCount}
+            onChange={setPage}
+            resultsRef={resultsRef}
+          />
         </CardFooter>
       )}
     </Card>

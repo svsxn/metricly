@@ -12,10 +12,10 @@ import { formatDollars, formatNumber, formatPercent } from "@/lib/format";
 import type { MetricId } from "@/types/analytics";
 
 export const colors = {
-  violet: { bg: "bg-chart-1/12 text-chart-1", line: "var(--chart-1)" },
-  blue: { bg: "bg-chart-2/12 text-chart-2", line: "var(--chart-2)" },
-  teal: { bg: "bg-chart-3/12 text-chart-3", line: "var(--chart-3)" },
-  red: { bg: "bg-chart-5/12 text-chart-5", line: "var(--chart-5)" },
+  violet: { bg: "bg-chart-1/12 text-chart-1", tint: "from-chart-1/10", line: "var(--chart-1)" },
+  blue: { bg: "bg-chart-2/12 text-chart-2", tint: "from-chart-2/10", line: "var(--chart-2)" },
+  teal: { bg: "bg-chart-3/12 text-chart-3", tint: "from-chart-3/10", line: "var(--chart-3)" },
+  red: { bg: "bg-chart-5/12 text-chart-5", tint: "from-chart-5/10", line: "var(--chart-5)" },
 };
 
 type MetricDisplay = {
@@ -29,7 +29,7 @@ type MetricDisplay = {
 export const metricDisplay: Record<MetricId, MetricDisplay> = {
   revenue: {
     Icon: CircleDollarSignIcon,
-    label: "Monthly revenue",
+    label: "MRR",
     color: "violet",
     format: formatDollars,
   },

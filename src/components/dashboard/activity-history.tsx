@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ReportDialog from "./report-dialog";
 import { useReport } from "./report-provider";
+import { REPORT_END } from "@/data/catalog";
 import ActivityRow from "./recent-activity/activity";
 
 function History() {
@@ -32,13 +33,9 @@ function History() {
           ? `${formatNumber(matches.length)} matching ${matches.length === 1 ? "event" : "events"}`
           : "No matching events"}
       </p>
-      <div className="space-y-2">
+      <div className="divide-y">
         {matches.slice(0, limit).map((event) => (
-          <ActivityRow
-            key={event.id}
-            {...event}
-            description={`${event.customer} ${event.description}`}
-          />
+          <ActivityRow key={event.id} event={event} />
         ))}
       </div>
       {matches.length > limit && (
@@ -61,7 +58,7 @@ export default function ActivityHistory({ children }: { children: ReactNode }) {
   return (
     <ReportDialog
       title="Activity history"
-      description={`${formatDate(range.from)} – ${formatDate(range.to)} · Times relative to report close`}
+      description={`${formatDate(range.from)} – ${formatDate(range.to)} · ${range.to === REPORT_END ? "Times relative to report close" : "Times in UTC"}`}
       trigger={children}
     >
       <History />

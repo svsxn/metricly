@@ -135,9 +135,55 @@
 }
 
 /* Keep keyboard focus visible even on controls with a custom outline reset. */
-:where(a, button, [role="combobox"], .recharts-surface):focus-visible {
+:where(a, button, [role="combobox"], .recharts-surface):focus-visible,
+.trend-plot:has(.recharts-surface:focus-visible) {
     outline: 2px solid var(--accent-violet);
     outline-offset: 2px;
+}
+
+/* Outline the clipping container above so the ring clears the axis labels. */
+.trend-plot .recharts-surface:focus-visible {
+    outline: none;
+}
+
+/* Recharts mounts the empty SVG before it can measure the plot. */
+.plot-placeholder,
+.trend-plot:not(:has(.recharts-area-curve))::before {
+    background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 24%);
+}
+
+.trend-plot:not(:has(.recharts-area-curve))::before,
+.channel-plot:not(:has(.recharts-sector))::before {
+    content: "";
+    position: absolute;
+    inset: 6% 3% 12% 10%;
+    pointer-events: none;
+}
+
+.channel-plot:not(:has(.recharts-sector))::before {
+    inset: 5%;
+    border-radius: 50%;
+    background: var(--muted);
+    mask-image: radial-gradient(closest-side, transparent 76%, black 77%);
+}
+
+.channel-plot .recharts-sector {
+    cursor: pointer;
+    transition: fill-opacity 160ms ease, filter 160ms ease;
+}
+
+@media (hover: hover) {
+    .channel-plot .recharts-sector:hover {
+        filter: brightness(1.12);
+        fill-opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .trend-plot::before,
+    .channel-plot::before {
+        animation: pulse 1.6s ease-in-out infinite;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

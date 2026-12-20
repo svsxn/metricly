@@ -1,8 +1,11 @@
 import type { Report } from "@/data/overview";
 import type { Customer } from "@/types/customers";
 import { CHANNEL_NAMES, isAtRisk } from "../data/catalog.ts";
+import { activityTimestamp } from "../data/periods.ts";
 
 type Field = string | number;
+const percentage = (ratio: number) => Number((ratio * 100).toFixed(2));
+
 function escapeCell(value: Field) {
   if (typeof value === "number") return String(value);
   // Keep spreadsheet readers from interpreting customer text as formulas.
@@ -38,7 +41,7 @@ export function customerCsv(accounts: readonly Customer[], asOf: string) {
       c.status,
       isAtRisk(c) ? "Yes" : "No",
       c.mrr,
-      Math.round(c.usage * 100),
+      percentage(c.usage),
       c.joined,
       c.lastActiveMinutesAgo,
       c.activeUsers,
@@ -56,8 +59,8 @@ export function summaryCsv({ range, metrics }: Report) {
     period.to,
     row.revenue,
     row.users,
-    Number((row.conversion * 100).toFixed(2)),
-    Number((row.churn * 100).toFixed(2)),
+    percentage(row.conversion),
+    percentage(row.churn),
     row.customers,
     row.subscriptions,
     row.trials,
@@ -89,11 +92,10 @@ export function dailyCsv({ points }: Report) {
 }
 
 export function activityCsv({ range, events }: Report) {
-  const close = Date.parse(range.to) + 1439 * 60000;
   return csv([
     ["Time (UTC)", "Customer", "Event"],
     ...events.map((e) => [
-      new Date(close - e.minutesAgo * 60000).toISOString(),
+      activityTimestamp(range.to, e.minutesAgo),
       e.customer,
       e.description,
     ]),

@@ -10,9 +10,11 @@ import { createReport } from "../src/data/overview.ts";
 import {
   DEFAULT_PERIOD,
   previousPeriod,
+  periodSummary,
   presets,
   groupPoints,
   daysIn,
+  activityTimestamp,
 } from "../src/data/periods.ts";
 
 const report = createReport(DEFAULT_PERIOD);
@@ -22,6 +24,33 @@ const {
   plans: PLAN_COUNTS,
   statuses: STATUS_COUNTS,
 } = report;
+
+test("historical usage preserves recorded zeroes on active accounts", () => {
+  const zeroes = CUSTOMERS.filter(
+    (c) => c.status === "Active" && c.usage === 0 && c.joined < REPORT_END,
+  );
+  assert.ok(zeroes.length > 0);
+  const prior = new Map(customersAt("2026-11-29").map((c) => [c.id, c]));
+  for (const customer of zeroes) {
+    assert.equal(prior.get(customer.id).usage, 0);
+  }
+});
+
+test("date picker summaries identify both years only when crossing January", () => {
+  assert.equal(periodSummary(presets["Last 12 months"]), "Dec 1, 2025 – Nov 30, 2026");
+  assert.equal(
+    periodSummary({ from: "2025-12-31", to: "2026-01-01" }),
+    "Dec 31, 2025 – Jan 1, 2026",
+  );
+  assert.equal(periodSummary(DEFAULT_PERIOD), "Nov 1 – 30");
+  assert.equal(periodSummary({ from: REPORT_END, to: REPORT_END }), "Nov 30");
+});
+
+test("report timestamps count backwards from UTC close across years", () => {
+  assert.equal(activityTimestamp("2026-01-01", 0), "2026-01-01T23:59:00.000Z");
+  assert.equal(activityTimestamp("2026-01-01", 1439), "2026-01-01T00:00:00.000Z");
+  assert.equal(activityTimestamp("2026-01-01", 1440), "2025-12-31T23:59:00.000Z");
+});
 
 test("demo lists have unique, stable row keys", () => {
   for (const list of [CUSTOMERS, CUSTOMER_EVENTS, CHANNELS]) {
@@ -198,7 +227,7 @@ test("daily and grouped charts reconcile to account balances, including partial 
   }
 });
 
-test("trends end at each headline value, and zero baselines have no relative change", () => {
+test("trends use the same endpoints as the relative change, including zero baselines", () => {
   for (const period of [
     ...Object.values(presets),
     { from: "2026-07-14", to: "2026-07-14" },
@@ -207,6 +236,7 @@ test("trends end at each headline value, and zero baselines have no relative cha
     assert.equal(points.length, daysIn(period));
     for (const metric of [...metrics.overview, ...metrics.customers]) {
       const baseline = metrics.baseline[metric.id];
+      assert.equal(metric.trend[0].value, baseline);
       assert.equal(metric.trend.at(-1).value, metric.value);
       assert.equal(
         metric.change,
@@ -218,5 +248,13 @@ test("trends end at each headline value, and zero baselines have no relative cha
       metrics.current.conversion >= 0 && metrics.current.conversion <= 1,
     );
     assert.ok(metrics.current.churn >= 0 && metrics.current.churn <= 1);
+  }
+});
+
+test("intermediate rate samples use a rolling period of comparable length", () => {
+  const { metrics } = createReport(presets["Last 7 days"]);
+  const middle = createReport({ from: "2026-11-20", to: "2026-11-26" });
+  for (const metric of metrics.overview) {
+    assert.equal(metric.trend[3].value, middle.metrics.current[metric.id]);
   }
 });

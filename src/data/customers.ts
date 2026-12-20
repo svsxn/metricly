@@ -172,6 +172,15 @@ function createAccounts(): Account[] {
 export const CUSTOMERS = createAccounts();
 export const TOTAL_CUSTOMERS = CUSTOMERS.length;
 
+// Each report samples several closing dates. Parse the fixed lifecycle only
+// once, keeping the numeric timestamps separate from the public records.
+const history = CUSTOMERS.map((account) => ({
+  account,
+  joined: Date.parse(account.joined),
+  activated: account.activated ? Date.parse(account.activated) : Infinity,
+  canceled: account.canceled ? Date.parse(account.canceled) : Infinity,
+}));
+
 export function breakdown(customers: readonly Customer[]) {
   const plans = { Basic: 0, Pro: 0, Business: 0 };
   const statuses = { Active: 0, Trial: 0, Canceled: 0 };
@@ -186,29 +195,25 @@ export function breakdown(customers: readonly Customer[]) {
 // session, simulate earlier sessions on a stable per-account cadence.
 export function customersAt(date: string): readonly Customer[] {
   if (date === REPORT_END) return CUSTOMERS;
-  const offset = ((end - Date.parse(date)) / day) * 1440;
-  return CUSTOMERS.filter((account) => account.joined <= date).map(
-    (account) => {
-      const canceled = account.canceled && account.canceled <= date;
-      const paid = account.activated && account.activated <= date;
+  const close = Date.parse(date);
+  const offset = (end - close) / 60000;
+  return history.filter((entry) => entry.joined <= close).map(
+    ({ account, joined, activated, canceled: cancellation }) => {
+      const canceled = cancellation <= close;
+      const paid = activated <= close;
       const status = canceled ? "Canceled" : paid ? "Active" : "Trial";
-      const ageInMinutes =
-        (Date.parse(date) - Date.parse(account.joined)) / 60000;
       const index = account.seats + account.id.length;
       const cadence = (index % 9 === 0 ? 21 : 1 + (index % 7)) * 1440;
       const elapsed = account.lastActiveMinutesAgo - offset;
-      const lastEventDate = canceled
-        ? account.canceled!
-        : paid
-          ? account.activated!
-          : account.joined;
-      const lastEvent =
-        (Date.parse(date) - Date.parse(lastEventDate)) / 60000 +
-        account.eventMinute;
+      const lastEventDate = canceled ? cancellation : paid ? activated : joined;
+      const lastEvent = (close - lastEventDate) / 60000 + account.eventMinute;
       const lastActiveMinutesAgo = Math.min(
         lastEvent,
         elapsed >= 0 ? elapsed : ((elapsed % cadence) + cadence) % cadence,
       );
+      // Only cancellation clears the recorded usage. Estimate the earlier
+      // usage of those accounts, preserving real zeros on all other plans.
+      const usage = account.canceled ? 0.4 : account.usage;
       return {
         id: account.id,
         name: account.name,
@@ -222,7 +227,7 @@ export function customersAt(date: string): readonly Customer[] {
         mrr: status === "Active" ? PRICES[account.plan] : 0,
         usage: canceled
           ? 0
-          : Math.min(account.usage || 0.4, (ageInMinutes / 1440 + 1) / 14),
+          : Math.min(usage, ((close - joined) / day + 1) / 14),
       };
     },
   );

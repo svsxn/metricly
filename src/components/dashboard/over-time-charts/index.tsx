@@ -20,20 +20,20 @@ type Props = {
 
 export default function OverTime({ series, data, range }: Props) {
   const [interval, setInterval] = useState(() => defaultInterval(range));
-  const title =
-    series === "revenue" ? "Revenue over time" : "Active users over time";
+  const metric = series === "revenue" ? "MRR" : "Active users";
 
   return (
     <Card className="@container/chart gap-3">
       <CardHeader>
         <CardTitle className="text-sm @min-[17rem]/chart:text-base">
-          {title}
+          {metric}
+          <span className="@max-[16rem]/chart:sr-only"> over time</span>
         </CardTitle>
         <CardAction>
-          <PeriodSelect label={title} value={interval} onChange={setInterval} />
+          <PeriodSelect label={`${metric} over time`} value={interval} onChange={setInterval} />
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent key={interval} className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
         <ChartArea
           data={groupPoints(data, interval)}
           interval={interval}
