@@ -33,7 +33,7 @@ export default function OverTime({ series, data, range }: Props) {
           <PeriodSelect label={title} value={interval} onChange={setInterval} />
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent key={interval} className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
         <ChartArea
           data={groupPoints(data, interval)}
           interval={interval}

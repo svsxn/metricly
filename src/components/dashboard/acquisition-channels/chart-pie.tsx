@@ -6,15 +6,18 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Pie, PieChart } from "recharts";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatShare } from "@/lib/format";
 import type { Channel } from "@/types/analytics";
 
 export type ChannelChartProps = {
   channels: (Channel & { fill: string })[];
   total: number;
+  selected: Channel["id"] | null;
+  onSelect: (id: Channel["id"]) => void;
 };
 
-export default function ChartPie({ channels, total }: ChannelChartProps) {
+export default function ChartPie({ channels, total, selected, onSelect }: ChannelChartProps) {
+  const active = channels.find((channel) => channel.id === selected);
   return (
     <ChartContainer
       config={{}}
@@ -23,12 +26,18 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
       <PieChart aria-label="Users by acquisition channel">
         <ChartTooltip
           cursor={false}
+          isAnimationActive={false}
+          active={active ? false : undefined}
           wrapperStyle={{ zIndex: 50 }}
           content={<ChartTooltipContent hideLabel />}
         />
         <Pie
           isAnimationActive={false}
-          data={channels}
+          data={channels.map((channel) => ({
+            ...channel,
+            fillOpacity: !active || channel.id === selected ? 1 : 0.24,
+          }))}
+          onClick={(_, index) => onSelect(channels[index].id)}
           dataKey="amount"
           nameKey="name"
           innerRadius="74%"
@@ -41,11 +50,17 @@ export default function ChartPie({ channels, total }: ChannelChartProps) {
         />
       </PieChart>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="flex flex-col items-center">
+        <div
+          key={selected ?? "total"}
+          className="flex flex-col items-center motion-safe:animate-in motion-safe:fade-in"
+        >
+          {active && <span className="text-xs font-medium">{active.name}</span>}
           <span className="text-2xl font-semibold tracking-tight tabular-nums @min-[32rem]/channels:text-[28px]">
-            {formatNumber(total)}
+            {formatNumber(active?.amount ?? total)}
           </span>
-          <span className="text-xs text-muted-foreground">Active users</span>
+          <span className="text-xs text-muted-foreground">
+            {active ? formatShare(active.amount, total) : "Active users"}
+          </span>
         </div>
       </div>
     </ChartContainer>

@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useId, useState } from "react";
-import { ChevronDownIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronDownIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -123,7 +124,7 @@ function Usage({ value }: { value: number }) {
 
 function Details({ customer }: { customer: Customer }) {
   return (
-    <div className="rounded-lg border bg-background/60 p-4 text-[13px] whitespace-normal">
+    <div className="rounded-lg border border-accent-violet/20 bg-accent-violet/5 p-4 text-[13px] whitespace-normal motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150">
       <p className="wrap-anywhere font-medium">{customer.name}</p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
       {isAtRisk(customer) && (
@@ -164,9 +165,10 @@ function Details({ customer }: { customer: Customer }) {
 type Props = {
   customers: readonly Customer[];
   variant: "recent" | "directory";
+  onClear?: () => void;
 };
 
-export default function CustomersTable({ customers, variant }: Props) {
+export default function CustomersTable({ customers, variant, onClear }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const tableId = useId();
   const directory = variant === "directory";
@@ -266,7 +268,7 @@ export default function CustomersTable({ customers, variant }: Props) {
                         aria-label={`Details for ${customer.name}`}
                         aria-expanded={open}
                         aria-controls={open ? detailsId : undefined}
-                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground after:absolute after:inset-0 aria-expanded:bg-accent aria-expanded:text-accent-foreground"
+                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors after:absolute after:inset-0 hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground"
                         onClick={() => setExpanded(open ? null : id)}
                       >
                         <ChevronDownIcon
@@ -295,9 +297,17 @@ export default function CustomersTable({ customers, variant }: Props) {
                   colSpan={columnCount}
                   className="py-10 text-center text-muted-foreground whitespace-normal"
                 >
-                  {directory
-                    ? "No customers match your filters."
-                    : "No customers found."}
+                  <div className="flex flex-col items-center gap-2">
+                    <SearchXIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+                    <p className="font-medium">
+                      {onClear ? "No matching customers" : "No new customers in this period"}
+                    </p>
+                    {onClear && (
+                      <Button variant="outline" onClick={onClear}>
+                        {directory ? "Clear search and filters" : "Clear search"}
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             )}

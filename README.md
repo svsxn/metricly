@@ -27,7 +27,9 @@ Monthly recurring revenue (MRR) uses a smooth area chart. The active users chart
 
 Select Search or press `/` to find a customer. The bell opens activity history, and the profile menu switches between light, dark and system themes. Collapse the sidebar with the button beside Search to give tables more room. On phones the menu opens from the top left.
 
-Both pages link to Activity and Acquisition in the navigation. The channel report includes user, account, subscription and revenue totals.
+Both pages link to Activity and Acquisition in the navigation. The channel report includes user, account, subscription and MRR totals. In Overview, select a chart segment or its legend button to see a channel's user count and share. Select it again to restore the total.
+
+The dashboard shows placeholders while pages and charts load. Refresh and CSV preparation announce their status. The transitions respect the operating system's reduced motion setting.
 
 Export creates CSV files locally. The summary includes the selected period and its comparison. Daily balances, activity and acquisition downloads cover the report. On Customers, Matching customers includes every filtered result in the current sort order across all pages. No customer data is sent to a service.
 

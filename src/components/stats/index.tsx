@@ -14,7 +14,12 @@ function MetricCard({ metric }: { metric: Metric }) {
   const improved = change !== null && (lowerIsBetter ? change < 0 : change > 0);
 
   return (
-    <Card className="@container/metric gap-0 p-3 sm:p-4 2xl:p-5">
+    <Card
+      className={cn(
+        "@container/metric gap-0 bg-radial-[at_100%_0%] to-transparent to-65% p-3 sm:p-4 2xl:p-5",
+        styles.tint,
+      )}
+    >
       <h2 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground @min-[11rem]/metric:gap-2.5 @min-[11rem]/metric:text-[13px] @min-[13rem]/metric:text-sm">
         <span
           className={cn(

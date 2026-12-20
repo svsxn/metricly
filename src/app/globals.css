@@ -161,6 +161,18 @@
     mask-image: radial-gradient(closest-side, transparent 76%, black 77%);
 }
 
+.channel-plot .recharts-sector {
+    cursor: pointer;
+    transition: fill-opacity 160ms ease, filter 160ms ease;
+}
+
+@media (hover: hover) {
+    .channel-plot .recharts-sector:hover {
+        filter: brightness(1.12);
+        fill-opacity: 1;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .trend-plot::before,
     .channel-plot::before {

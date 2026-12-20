@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 import {
   RotateCcwIcon,
@@ -19,9 +19,11 @@ import { defaultFilters, type Filters } from "@/lib/directory";
 export default function Toolbar({
   filters,
   onChange,
+  searchRef,
 }: {
   filters: Filters;
   onChange: (filters: Filters) => void;
+  searchRef: RefObject<HTMLInputElement | null>;
 }) {
   const [expanded, setExpanded] = useState(false);
   const controlsId = useId();
@@ -42,6 +44,7 @@ export default function Toolbar({
       <div className="flex flex-wrap items-center gap-2 @min-[43rem]/toolbar:flex-nowrap @min-[52rem]/toolbar:gap-3">
         <InputGroup className="min-h-10 min-w-0 flex-1 rounded-lg bg-background/50! lg:min-h-9 @min-[43rem]/toolbar:max-w-80">
           <InputGroupInput
+            ref={searchRef}
             aria-label="Search customers"
             value={filters.query}
             onChange={(event) =>
@@ -73,7 +76,7 @@ export default function Toolbar({
           id={controlsId}
           className={cn(
             "w-full grid-cols-2 gap-2 @min-[28rem]/toolbar:grid-cols-[1fr_1.15fr_1fr_auto] @min-[43rem]/toolbar:ml-auto @min-[43rem]/toolbar:grid @min-[43rem]/toolbar:w-auto @min-[43rem]/toolbar:grid-cols-[8rem_9rem_7.5rem_auto] @min-[52rem]/toolbar:gap-3 @min-[58rem]/toolbar:grid-cols-[9rem_10rem_8.5rem_auto]",
-            expanded ? "grid" : "hidden",
+            expanded ? "grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1" : "hidden",
           )}
         >
           <FilterSelect

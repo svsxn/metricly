@@ -20,7 +20,7 @@ export default function ReportDialog({
     <Dialog.Root>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/65" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs motion-safe:data-open:animate-in motion-safe:data-open:fade-in motion-safe:data-closed:animate-out motion-safe:data-closed:fade-out" />
         <Dialog.Content
           onOpenAutoFocus={(event) => {
             if (!(event.target instanceof HTMLElement)) return;
@@ -30,7 +30,7 @@ export default function ReportDialog({
               input.focus();
             }
           }}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-card shadow-2xl"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-card shadow-2xl motion-safe:data-open:animate-in motion-safe:data-open:fade-in motion-safe:data-open:zoom-in-98 motion-safe:data-closed:animate-out motion-safe:data-closed:fade-out motion-safe:data-closed:duration-100"
         >
           <div className="flex items-start justify-between gap-2 border-b px-4 py-4 sm:px-6">
             <div>

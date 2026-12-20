@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/card";
 import type { Customer } from "@/types/customers";
-import { directoryPage, type Filters } from "@/lib/directory";
+import { defaultFilters, directoryPage, type Filters } from "@/lib/directory";
 import { formatNumber } from "@/lib/format";
 import CustomersTable from "../customers-table";
 import Toolbar from "../toolbar";
@@ -26,6 +26,11 @@ export default function Directory({
 }) {
   const [requestedPage, setPage] = useState(1);
   const resultsRef = useRef<HTMLSpanElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  function updateFilters(next: Filters) {
+    setFilters(next);
+    setPage(1);
+  }
   const { rows, page, pageCount, start, end, total } = directoryPage(
     accounts,
     filters,
@@ -50,18 +55,16 @@ export default function Directory({
             : "0 results"}
         </span>
       </CardHeader>
-      <Toolbar
-        filters={filters}
-        onChange={(next) => {
-          setFilters(next);
-          setPage(1);
-        }}
-      />
+      <Toolbar filters={filters} onChange={updateFilters} searchRef={searchRef} />
       <CardContent>
         <CustomersTable
           key={JSON.stringify([filters, page])}
           variant="directory"
           customers={rows}
+          onClear={() => {
+            updateFilters(defaultFilters);
+            searchRef.current?.focus();
+          }}
         />
       </CardContent>
       {pageCount > 1 && (

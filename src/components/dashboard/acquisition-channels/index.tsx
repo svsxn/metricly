@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Channel } from "@/types/analytics";
 import {
   Card,
   CardActionLabel,
@@ -11,6 +13,13 @@ import ChannelReport, { useChannels } from "./report";
 
 export default function AcquisitionChannels() {
   const { data, total } = useChannels();
+  const [selected, setSelected] = useState<Channel["id"] | null>(null);
+  const chart = {
+    channels: data,
+    total,
+    selected,
+    onSelect: (id: Channel["id"]) => setSelected(selected === id ? null : id),
+  };
   return (
     <Card className="@container/channels @max-[56rem]/dashboard:col-span-full">
       <CardHeader>
@@ -22,8 +31,8 @@ export default function AcquisitionChannels() {
         </ChannelReport>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col items-center justify-center gap-5 @min-[26rem]/channels:flex-row @min-[32rem]/channels:gap-8">
-        <ChartPie channels={data} total={total} />
-        <Legend channels={data} total={total} />
+        <ChartPie {...chart} />
+        <Legend {...chart} />
       </CardContent>
     </Card>
   );

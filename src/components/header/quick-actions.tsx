@@ -1,4 +1,5 @@
 import {
+  CheckIcon,
   BellIcon,
   ChevronDownIcon,
   SearchIcon,
@@ -30,6 +31,7 @@ function SearchResults() {
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
   const resultsRef = useRef<HTMLParagraphElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { rows, page, pageCount, start, end, total } = directoryPage(
     accounts,
     { ...defaultFilters, query },
@@ -38,6 +40,7 @@ function SearchResults() {
   return (
     <div className="space-y-3">
       <Input
+        ref={inputRef}
         aria-label="Find a customer"
         placeholder="Search by name or email…"
         value={query}
@@ -52,12 +55,19 @@ function SearchResults() {
         tabIndex={-1}
         className="scroll-mt-16 rounded-sm text-xs text-muted-foreground"
       >
-        {formatNumber(start)}–{formatNumber(end)} of {formatNumber(total)}
+        {total
+          ? `${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(total)}`
+          : "0 results"}
       </p>
       <CustomersTable
         key={query + ":" + page}
         customers={rows}
         variant="recent"
+        onClear={() => {
+          setQuery("");
+          setPage(1);
+          inputRef.current?.focus();
+        }}
       />
       {pageCount > 1 && (
         <div className="flex justify-center">
@@ -119,6 +129,7 @@ function Profile() {
             >
               <Icon />
               {name}
+              {name === theme && <CheckIcon aria-hidden="true" className="ml-auto" />}
             </Button>
           ))}
         </div>
