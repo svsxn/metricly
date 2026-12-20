@@ -29,7 +29,7 @@ type MetricDisplay = {
 export const metricDisplay: Record<MetricId, MetricDisplay> = {
   revenue: {
     Icon: CircleDollarSignIcon,
-    label: "Monthly revenue",
+    label: "MRR",
     color: "violet",
     format: formatDollars,
   },

@@ -27,7 +27,11 @@ function MetricCard({ metric }: { metric: Metric }) {
             aria-hidden="true"
           />
         </span>
-        {id === "subscriptions" ? (
+        {id === "revenue" ? (
+          <abbr title="Monthly recurring revenue" className="no-underline">
+            {label}
+          </abbr>
+        ) : id === "subscriptions" ? (
           <>
             <span className="@min-[12rem]/metric:hidden">Subscribers</span>
             <span className="hidden @min-[12rem]/metric:inline">{label}</span>

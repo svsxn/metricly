@@ -21,7 +21,7 @@ type Props = {
 export default function OverTime({ series, data, range }: Props) {
   const [interval, setInterval] = useState(() => defaultInterval(range));
   const title =
-    series === "revenue" ? "Revenue over time" : "Active users over time";
+    series === "revenue" ? "MRR over time" : "Active users over time";
 
   return (
     <Card className="@container/chart gap-3">

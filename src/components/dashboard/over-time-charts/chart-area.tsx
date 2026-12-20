@@ -33,7 +33,7 @@ type Props = {
 };
 
 const chartConfig = {
-  revenue: { label: "Revenue", color: "var(--chart-1)" },
+  revenue: { label: "MRR", color: "var(--chart-1)" },
   users: { label: "Users", color: "var(--chart-2)" },
 };
 

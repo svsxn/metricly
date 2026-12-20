@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ReportDialog from "./report-dialog";
 import { useReport } from "./report-provider";
+import { REPORT_END } from "@/data/catalog";
 import ActivityRow from "./recent-activity/activity";
 
 function History() {
@@ -57,7 +58,7 @@ export default function ActivityHistory({ children }: { children: ReactNode }) {
   return (
     <ReportDialog
       title="Activity history"
-      description={`${formatDate(range.from)} – ${formatDate(range.to)} · Times relative to report close`}
+      description={`${formatDate(range.from)} – ${formatDate(range.to)} · ${range.to === REPORT_END ? "Times relative to report close" : "Times in UTC"}`}
       trigger={children}
     >
       <History />

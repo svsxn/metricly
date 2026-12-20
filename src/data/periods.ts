@@ -9,6 +9,11 @@ export const DEFAULT_PERIOD: Period = {
   to: REPORT_END,
 };
 const day = 86400000;
+// Activity is measured backwards from 23:59 UTC on the last report day.
+export function activityTimestamp(close: string, minutesAgo: number) {
+  return new Date(Date.parse(close) + day - (minutesAgo + 1) * 60000).toISOString();
+}
+
 export const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 export const shift = (date: string, days: number) =>
   iso(Date.parse(date) + days * day);

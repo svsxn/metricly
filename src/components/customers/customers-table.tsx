@@ -15,10 +15,10 @@ import {
   formatDate,
   formatMoney,
   formatPercent,
-  formatTimeAgo,
   getInitials,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import ReportTime from "@/components/dashboard/report-time";
 import { CHANNEL_NAMES, isAtRisk } from "@/data/catalog";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
@@ -138,7 +138,9 @@ function Details({ customer }: { customer: Customer }) {
         </div>
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Last active</dt>
-          <dd>{formatTimeAgo(customer.lastActiveMinutesAgo)}</dd>
+          <dd>
+            <ReportTime minutesAgo={customer.lastActiveMinutesAgo} />
+          </dd>
         </div>
         <div>
           <dt className="mb-1 text-xs text-muted-foreground">Active users</dt>
@@ -255,7 +257,7 @@ export default function CustomersTable({ customers, variant }: Props) {
                           "text-[13px] text-muted-foreground",
                         )}
                       >
-                        {formatTimeAgo(lastActiveMinutesAgo)}
+                        <ReportTime minutesAgo={lastActiveMinutesAgo} />
                       </TableCell>
                     )}
                     <TableCell className={styles.toggle}>

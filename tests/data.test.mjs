@@ -13,6 +13,7 @@ import {
   presets,
   groupPoints,
   daysIn,
+  activityTimestamp,
 } from "../src/data/periods.ts";
 
 const report = createReport(DEFAULT_PERIOD);
@@ -22,6 +23,23 @@ const {
   plans: PLAN_COUNTS,
   statuses: STATUS_COUNTS,
 } = report;
+
+test("historical usage preserves recorded zeroes on active accounts", () => {
+  const zeroes = CUSTOMERS.filter(
+    (c) => c.status === "Active" && c.usage === 0 && c.joined < REPORT_END,
+  );
+  assert.ok(zeroes.length > 0);
+  const prior = new Map(customersAt("2026-11-29").map((c) => [c.id, c]));
+  for (const customer of zeroes) {
+    assert.equal(prior.get(customer.id).usage, 0);
+  }
+});
+
+test("report timestamps count backwards from UTC close across years", () => {
+  assert.equal(activityTimestamp("2026-01-01", 0), "2026-01-01T23:59:00.000Z");
+  assert.equal(activityTimestamp("2026-01-01", 1439), "2026-01-01T00:00:00.000Z");
+  assert.equal(activityTimestamp("2026-01-01", 1440), "2025-12-31T23:59:00.000Z");
+});
 
 test("demo lists have unique, stable row keys", () => {
   for (const list of [CUSTOMERS, CUSTOMER_EVENTS, CHANNELS]) {

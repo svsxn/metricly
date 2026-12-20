@@ -1,6 +1,6 @@
 import type { CustomerEvent } from "@/types/customers";
 import { cn } from "@/lib/utils";
-import { formatTimeAgo } from "@/lib/format";
+import ReportTime from "../report-time";
 import {
   BadgeCheckIcon,
   Clock4Icon,
@@ -77,8 +77,8 @@ export default function ActivityRow({
         <span className="font-medium text-foreground">{customer}</span>{" "}
         {description}
       </p>
-      <span className="shrink-0 text-muted-foreground text-xs">
-        {formatTimeAgo(minutesAgo)}
+      <span className="shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+        <ReportTime minutesAgo={minutesAgo} showTime />
       </span>
     </div>
   );

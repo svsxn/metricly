@@ -209,6 +209,9 @@ export function customersAt(date: string): readonly Customer[] {
         lastEvent,
         elapsed >= 0 ? elapsed : ((elapsed % cadence) + cadence) % cadence,
       );
+      // Only cancellation clears the recorded usage. Estimate the earlier
+      // usage of those accounts, preserving real zeros on all other plans.
+      const usage = account.canceled ? 0.4 : account.usage;
       return {
         id: account.id,
         name: account.name,
@@ -222,7 +225,7 @@ export function customersAt(date: string): readonly Customer[] {
         mrr: status === "Active" ? PRICES[account.plan] : 0,
         usage: canceled
           ? 0
-          : Math.min(account.usage || 0.4, (ageInMinutes / 1440 + 1) / 14),
+          : Math.min(usage, (ageInMinutes / 1440 + 1) / 14),
       };
     },
   );
