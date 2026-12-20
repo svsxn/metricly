@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 
 type Props = { page: number; count: number; onChange: (page: number) => void };
 
-const arrow = "size-9 shrink-0 rounded-sm @min-[32rem]/directory:size-8";
+const arrow =
+  "size-9 shrink-0 rounded-md bg-transparent! hover:bg-muted! @min-[32rem]/directory:size-8";
 const compact = "@min-[32rem]/directory:hidden";
 
 export default function Pagination({ page, count, onChange }: Props) {
@@ -58,7 +59,7 @@ export default function Pagination({ page, count, onChange }: Props) {
             <Button
               variant="outline"
               size="icon"
-              className="size-8 rounded-sm text-[13px] aria-[current=page]:border-primary/60! aria-[current=page]:bg-primary/25!"
+              className="size-8 rounded-md border-transparent! bg-transparent! text-[13px] text-muted-foreground hover:bg-muted! aria-[current=page]:bg-accent! aria-[current=page]:text-accent-foreground"
               aria-label={`Page ${n}`}
               aria-current={page === n ? "page" : undefined}
               onClick={() => onChange(n)}

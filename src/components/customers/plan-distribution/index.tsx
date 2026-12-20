@@ -8,7 +8,7 @@ export default function PlanDistribution({
 }) {
   return (
     <Breakdown
-      title="Plan Distribution"
+      title="Plan distribution"
       counts={counts}
       colors={{
         Basic: "bg-slate-400",

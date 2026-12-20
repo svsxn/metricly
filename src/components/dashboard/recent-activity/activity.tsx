@@ -16,7 +16,7 @@ type ActivityConfig = {
   classes: string;
 };
 
-const activityMap: Record<Activity["type"], ActivityConfig> = {
+export const activityMap: Record<Activity["type"], ActivityConfig> = {
   user: {
     Icon: UserPlusIcon,
     title: "New user signed up",

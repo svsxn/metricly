@@ -8,7 +8,7 @@ export default function LifecycleStatus({
 }) {
   return (
     <Breakdown
-      title="Lifecycle Status"
+      title="Lifecycle status"
       counts={counts}
       colors={{
         Active: "bg-accent-teal",

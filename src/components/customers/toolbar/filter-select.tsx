@@ -5,10 +5,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  ArrowDownWideNarrowIcon,
+  LayersIcon,
+  CircleDotIcon,
+} from "lucide-react";
 import type { SelectOption } from "./options";
 
 type Props<T extends string> = {
-  label: string;
+  label: "Plan" | "Status" | "Sort";
   value: NoInfer<T>;
   onChange: (value: T) => void;
   options: readonly SelectOption<T>[];
@@ -20,6 +25,11 @@ export default function FilterSelect<T extends string>({
   onChange,
   options,
 }: Props<T>) {
+  const Icon = {
+    Plan: LayersIcon,
+    Status: CircleDotIcon,
+    Sort: ArrowDownWideNarrowIcon,
+  }[label];
   return (
     <Select
       value={value}
@@ -30,12 +40,10 @@ export default function FilterSelect<T extends string>({
     >
       <SelectTrigger
         aria-label={label}
-        className="min-h-10 w-full min-w-0 border-border bg-card! rounded-sm lg:min-h-9 [&_span>svg]:hidden"
+        className="min-h-10 w-full min-w-0 rounded-lg bg-card! hover:bg-muted! lg:min-h-9 [&_span>svg]:hidden"
       >
-        <div className="flex min-w-0 gap-2 text-[13px] @min-[40rem]/toolbar:text-sm">
-          <span className="hidden text-muted-foreground @min-[42rem]/toolbar:inline">
-            {label}:
-          </span>
+        <div className="flex items-center gap-2 text-[13px]">
+          <Icon className="hidden size-4 text-muted-foreground @min-[19rem]/toolbar:@max-[28rem]/toolbar:block @min-[43rem]/toolbar:block" />
           <SelectValue>
             {options.find((item) => item.value === value)?.label}
           </SelectValue>
@@ -43,7 +51,7 @@ export default function FilterSelect<T extends string>({
       </SelectTrigger>
       <SelectContent
         position="popper"
-        className="min-w-40 w-(--radix-select-trigger-width) rounded-sm shadow-xl"
+        className="min-w-40 w-(--radix-select-trigger-width) rounded-lg shadow-xl"
       >
         <div className="p-1.5">
           {options.map((option) => {

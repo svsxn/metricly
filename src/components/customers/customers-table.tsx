@@ -23,35 +23,36 @@ import { CHANNEL_NAMES, isAtRisk } from "@/data/catalog";
 import type { Customer } from "@/types/customers";
 import styles from "./customers-table.module.css";
 
-const badgeClass = "px-1.5 rounded font-medium";
-
-const planStyles: Record<Customer["plan"], string> = {
-  Business: "bg-primary/25 text-primary dark:text-violet-300",
-  Pro: "bg-blue-500/20 text-blue-800 dark:text-blue-300",
-  Basic: "bg-muted/65 text-muted-foreground",
-};
-
 type DisplayStatus = Customer["status"] | "At risk";
 
 const statusStyles: Record<DisplayStatus, string> = {
-  "At risk": "bg-orange-500/20 text-orange-800 dark:text-orange-300",
-  Active: "bg-emerald-500/20 text-emerald-900 dark:text-emerald-300",
-  Trial: "bg-amber-500/20 text-amber-900 dark:text-amber-300",
-  Canceled: "bg-red-500/20 text-red-800 dark:text-red-300",
+  "At risk": "bg-orange-500/10 text-orange-800 dark:text-orange-300",
+  Active: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+  Trial: "bg-amber-500/10 text-amber-800 dark:text-amber-300",
+  Canceled: "bg-rose-500/10 text-rose-800 dark:text-rose-300",
 };
 
-const statusText = {
-  "At risk": "text-orange-700 dark:text-orange-400",
-  Active: "text-emerald-700 dark:text-emerald-400",
-  Trial: "text-amber-700 dark:text-amber-400",
-  Canceled: "text-red-700 dark:text-red-400",
-};
+function Status({ status }: { status: DisplayStatus }) {
+  return (
+    <Badge
+      className={cn(
+        "h-[22px] gap-1.5 rounded-full px-2 font-medium",
+        statusStyles[status],
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" />
+      {status}
+    </Badge>
+  );
+}
 
-const avatarColors = {
-  Business: "bg-primary/20 text-violet-700 dark:text-violet-300",
-  Pro: "bg-blue-500/15 text-blue-800 dark:text-blue-300",
-  Basic: "bg-muted text-muted-foreground",
-};
+const avatarColors = [
+  "bg-violet-500/15 text-violet-800 dark:text-violet-300",
+  "bg-blue-500/15 text-blue-800 dark:text-blue-300",
+  "bg-teal-500/15 text-teal-800 dark:text-teal-300",
+  "bg-rose-500/15 text-rose-800 dark:text-rose-300",
+  "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+];
 
 function Identity({
   name,
@@ -59,31 +60,38 @@ function Identity({
   plan,
   status,
 }: Pick<Customer, "name" | "email" | "plan"> & { status: DisplayStatus }) {
+  const initials = getInitials(name);
+  const colorIndex = (name.charCodeAt(0) + name.length) % avatarColors.length;
   return (
     <div className="flex items-center gap-2.5">
       <span
         aria-hidden="true"
         className={cn(
           styles.avatar,
-          "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium",
-          avatarColors[plan],
+          "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ring-1 ring-current/10 ring-inset @min-[40rem]/customers:size-9",
+          avatarColors[colorIndex],
         )}
       >
-        {getInitials(name)}
+        {initials}
       </span>
-      <div className="min-w-0">
-        <p className="truncate font-medium">{name}</p>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium" title={name}>
+          {name}
+        </p>
         <div className="mt-0.5 text-xs leading-4 text-muted-foreground">
-          <p className={cn(styles.email, "truncate")}>{email}</p>
+          <p className={cn(styles.email, "truncate")} title={email}>
+            {email}
+          </p>
           <div className={styles.summary}>
-            {plan}{" "}
-            <span className={cn(styles.inlineStatus, statusText[status])}>
-              <span
-                aria-hidden="true"
-                className="mr-1.5 ml-0.5 text-muted-foreground"
-              >
-                ·
-              </span>
+            {plan}
+            <span
+              className={cn(
+                styles.inlineStatus,
+                "ml-2 inline-flex items-center gap-1 align-middle bg-transparent!",
+                statusStyles[status],
+              )}
+            >
+              <span className="size-1.5 rounded-full bg-current" />
               {status}
             </span>
           </div>
@@ -96,9 +104,9 @@ function Identity({
 function Usage({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-2 text-[13px] tabular-nums">
-      <div className="h-1.5 w-16 min-w-0 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 w-16 @min-[65rem]/customers:w-20 min-w-0 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-primary"
+          className="h-full rounded-full bg-linear-to-r from-primary to-accent-violet"
           style={{ width: `${value * 100}%` }}
         />
       </div>
@@ -109,7 +117,7 @@ function Usage({ value }: { value: number }) {
 
 function Details({ customer }: { customer: Customer }) {
   return (
-    <div className="rounded-md border bg-background/50 px-3 py-3 text-[13px] whitespace-normal">
+    <div className="rounded-lg border bg-background/60 p-4 text-[13px] whitespace-normal">
       <p className="wrap-anywhere font-medium">{customer.name}</p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
       {isAtRisk(customer) && (
@@ -158,127 +166,137 @@ export default function CustomersTable({ customers, variant }: Props) {
 
   return (
     <div className={styles.container}>
-      <Table
-        className={styles.table}
-        aria-label={directory ? "Customer directory" : "Recent customers"}
-      >
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead scope="col">Customer</TableHead>
-            <TableHead scope="col" className={styles.plan}>
-              Plan
-            </TableHead>
-            <TableHead scope="col" className={styles.status}>
-              Status
-            </TableHead>
-            <TableHead scope="col" className={styles.money}>
-              MRR
-            </TableHead>
-            {directory && (
-              <TableHead scope="col" className={styles.usage}>
-                Usage
+      <div className={styles.surface}>
+        <Table
+          className={cn(styles.table, directory && styles.directory)}
+          aria-label={directory ? "Customer directory" : "Recent customers"}
+        >
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col">Customer</TableHead>
+              <TableHead scope="col" className={styles.plan}>
+                Plan
               </TableHead>
-            )}
-            <TableHead scope="col" className={styles.joined}>
-              Joined
-            </TableHead>
-            {directory && (
-              <TableHead scope="col" className={styles.active}>
-                Last active
+              <TableHead scope="col" className={styles.status}>
+                Status
               </TableHead>
-            )}
-            <TableHead scope="col" className={styles.toggle}>
-              <span className="sr-only">Details</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {customers.map((customer) => {
-            const { id, plan, mrr, joined, usage, lastActiveMinutesAgo } =
-              customer;
-            const status = isAtRisk(customer) ? "At risk" : customer.status;
-            const open = expanded === id;
-            const detailsId = `${tableId}-${id}`;
-            return (
-              <Fragment key={id}>
-                <TableRow className={cn(styles.row, open && "border-b-0")}>
-                  <TableCell>
-                    <Identity {...customer} status={status} />
-                  </TableCell>
-                  <TableCell className={styles.plan}>
-                    <Badge className={cn(badgeClass, planStyles[plan])}>
-                      {plan}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className={styles.status}>
-                    <Badge className={cn(badgeClass, statusStyles[status])}>
-                      {status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className={cn(styles.money, "tabular-nums")}>
-                    {formatMoney(mrr)}
-                  </TableCell>
-                  {directory && (
-                    <TableCell className={styles.usage}>
-                      <Usage value={usage} />
+              <TableHead scope="col" className={styles.money}>
+                <abbr
+                  title="Monthly recurring revenue"
+                  className="no-underline"
+                >
+                  MRR
+                </abbr>
+              </TableHead>
+              {directory && (
+                <TableHead scope="col" className={styles.usage}>
+                  Usage
+                </TableHead>
+              )}
+              <TableHead scope="col" className={styles.joined}>
+                Joined
+              </TableHead>
+              {directory && (
+                <TableHead scope="col" className={styles.active}>
+                  Last active
+                </TableHead>
+              )}
+              <TableHead scope="col" className={styles.toggle}>
+                <span className="sr-only">Details</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {customers.map((customer) => {
+              const { id, plan, mrr, joined, usage, lastActiveMinutesAgo } =
+                customer;
+              const status = isAtRisk(customer) ? "At risk" : customer.status;
+              const open = expanded === id;
+              const detailsId = `${tableId}-${id}`;
+              return (
+                <Fragment key={id}>
+                  <TableRow className={cn(styles.row, open && "border-b-0")}>
+                    <TableCell>
+                      <Identity {...customer} status={status} />
                     </TableCell>
-                  )}
-                  <TableCell
-                    className={cn(styles.joined, "text-muted-foreground")}
-                  >
-                    {formatDate(joined)}
-                  </TableCell>
-                  {directory && (
+                    <TableCell className={styles.plan}>
+                      <span className="text-[13px]">{plan}</span>
+                    </TableCell>
+                    <TableCell className={styles.status}>
+                      <Status status={status} />
+                    </TableCell>
+                    <TableCell
+                      className={cn(styles.money, "font-medium tabular-nums")}
+                    >
+                      {formatMoney(mrr)}
+                    </TableCell>
+                    {directory && (
+                      <TableCell className={styles.usage}>
+                        <Usage value={usage} />
+                      </TableCell>
+                    )}
                     <TableCell
                       className={cn(
-                        styles.active,
+                        styles.joined,
                         "text-[13px] text-muted-foreground",
                       )}
                     >
-                      {formatTimeAgo(lastActiveMinutesAgo)}
+                      {formatDate(joined)}
                     </TableCell>
-                  )}
-                  <TableCell className={styles.toggle}>
-                    <button
-                      type="button"
-                      aria-label={`Details for ${customer.name}`}
-                      aria-expanded={open}
-                      aria-controls={open ? detailsId : undefined}
-                      className="ml-auto mr-1 flex size-6 items-center justify-center rounded-sm text-muted-foreground after:absolute after:inset-0 aria-expanded:text-foreground"
-                      onClick={() => setExpanded(open ? null : id)}
-                    >
-                      <ChevronDownIcon
-                        aria-hidden="true"
+                    {directory && (
+                      <TableCell
                         className={cn(
-                          "size-4 transition-transform",
-                          open && "rotate-180",
+                          styles.active,
+                          "text-[13px] text-muted-foreground",
                         )}
-                      />
-                    </button>
-                  </TableCell>
-                </TableRow>
-                {open && (
-                  <TableRow id={detailsId} className="hover:bg-transparent">
-                    <TableCell colSpan={columnCount} className="px-0 pt-0 pb-3">
-                      <Details customer={customer} />
+                      >
+                        {formatTimeAgo(lastActiveMinutesAgo)}
+                      </TableCell>
+                    )}
+                    <TableCell className={styles.toggle}>
+                      <button
+                        type="button"
+                        aria-label={`Details for ${customer.name}`}
+                        aria-expanded={open}
+                        aria-controls={open ? detailsId : undefined}
+                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground after:absolute after:inset-0 aria-expanded:bg-accent aria-expanded:text-accent-foreground"
+                        onClick={() => setExpanded(open ? null : id)}
+                      >
+                        <ChevronDownIcon
+                          aria-hidden="true"
+                          className={cn(
+                            "size-4 transition-transform",
+                            open && "rotate-180",
+                          )}
+                        />
+                      </button>
                     </TableCell>
                   </TableRow>
-                )}
-              </Fragment>
-            );
-          })}
-          {!customers.length && (
-            <TableRow>
-              <TableCell
-                colSpan={columnCount}
-                className="py-8 text-center text-muted-foreground"
-              >
-                No customers found
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+                  {open && (
+                    <TableRow id={detailsId} className="hover:bg-transparent">
+                      <TableCell colSpan={columnCount} className="pt-0 pb-3">
+                        <Details customer={customer} />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
+              );
+            })}
+            {!customers.length && (
+              <TableRow>
+                <TableCell
+                  colSpan={columnCount}
+                  className="py-10 text-center text-muted-foreground whitespace-normal"
+                >
+                  {directory
+                    ? "No customers match your filters."
+                    : "No customers found."}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

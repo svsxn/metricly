@@ -19,14 +19,14 @@ export default function Breakdown<T extends string>({
       <CardTitle>{title}</CardTitle>
       <div
         aria-hidden="true"
-        className="mt-2 mb-1 flex h-3 gap-1 overflow-hidden rounded-sm"
+        className="mt-2 flex h-3.5 gap-1 overflow-hidden rounded-full"
       >
         {keys.map(
           (key) =>
             counts[key] > 0 && (
               <span
                 key={key}
-                className={colors[key]}
+                className={`rounded-xs ${colors[key]}`}
                 style={{ flex: counts[key] }}
               />
             ),
@@ -39,12 +39,12 @@ export default function Breakdown<T extends string>({
             className="flex flex-1 items-center justify-between gap-2 py-3"
           >
             <dt className="flex items-center gap-2">
-              <span className={`size-2 rounded-xs ${colors[key]}`} />
+              <span className={`size-2.5 rounded-full ${colors[key]}`} />
               {key}
             </dt>
-            <dd className="flex gap-2 tabular-nums">
+            <dd className="flex gap-2 font-medium tabular-nums">
               {formatNumber(counts[key])}
-              <span className="w-14 text-right text-muted-foreground">
+              <span className="w-14 text-right font-normal text-muted-foreground">
                 {formatShare(counts[key], total)}
               </span>
             </dd>

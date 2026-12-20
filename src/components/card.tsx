@@ -11,7 +11,7 @@ export function Card({ children, className }: CardProps) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-[0_2px_5px_#10162a04] sm:p-5 2xl:p-6 dark:shadow-[inset_0_1px_#ffffff03]",
+        "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-(--card-padding) text-card-foreground shadow-[0_2px_5px_#10162a04] [--card-padding:1rem] sm:[--card-padding:1.25rem] 2xl:[--card-padding:1.5rem] dark:shadow-[inset_0_1px_#ffffff03]",
         className,
       )}
     >

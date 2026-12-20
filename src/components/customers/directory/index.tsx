@@ -32,7 +32,21 @@ export default function Directory({
   );
 
   return (
-    <>
+    <Card className="col-span-full @container/directory gap-4">
+      <CardHeader>
+        <CardTitle>
+          <span className="@max-[18rem]/directory:sr-only">Customer </span>
+          <span className="@max-[18rem]/directory:capitalize">directory</span>
+        </CardTitle>
+        <span
+          className="text-xs tabular-nums text-muted-foreground @min-[32rem]/directory:text-[13px]"
+          role="status"
+        >
+          {total
+            ? `${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(total)}`
+            : "0 results"}
+        </span>
+      </CardHeader>
       <Toolbar
         filters={filters}
         onChange={(next) => {
@@ -40,34 +54,21 @@ export default function Directory({
           setPage(1);
         }}
       />
-      <Card className="col-span-full @container/directory">
-        <CardHeader>
-          <CardTitle>Customer Directory</CardTitle>
-          <span
-            className="text-xs tabular-nums text-muted-foreground"
-            role="status"
-          >
-            {total
-              ? `${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(total)}`
-              : "0 results"}
-          </span>
-        </CardHeader>
-        <CardContent>
-          <CustomersTable
-            key={JSON.stringify([filters, page])}
-            variant="directory"
-            customers={rows}
-          />
-        </CardContent>
-        {pageCount > 1 && (
-          <CardFooter className="justify-center @min-[32rem]/directory:justify-between">
-            <p className="hidden text-[13px] text-muted-foreground @min-[32rem]/directory:block">
-              Page {page} of {formatNumber(pageCount)}
-            </p>
-            <Pagination page={page} count={pageCount} onChange={setPage} />
-          </CardFooter>
-        )}
-      </Card>
-    </>
+      <CardContent>
+        <CustomersTable
+          key={JSON.stringify([filters, page])}
+          variant="directory"
+          customers={rows}
+        />
+      </CardContent>
+      {pageCount > 1 && (
+        <CardFooter className="justify-center @min-[32rem]/directory:justify-between">
+          <p className="hidden text-[13px] text-muted-foreground @min-[32rem]/directory:block">
+            Page {page} of {formatNumber(pageCount)}
+          </p>
+          <Pagination page={page} count={pageCount} onChange={setPage} />
+        </CardFooter>
+      )}
+    </Card>
   );
 }
