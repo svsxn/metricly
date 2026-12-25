@@ -126,7 +126,7 @@ export default function ChartArea({ data, series, interval }: Props) {
         aria-label={`${label}, ${interval}`}
         data={data}
         margin={{
-          left: 0,
+          left: 6,
           right: 14,
           top: 12,
         }}
@@ -147,7 +147,7 @@ export default function ChartArea({ data, series, interval }: Props) {
           axisLine={false}
           tickMargin={8}
           tickFormatter={(value) => formatAxisTick(value, series)}
-          width={50}
+          width="auto"
         />
         <ChartTooltip
           isAnimationActive={false}
